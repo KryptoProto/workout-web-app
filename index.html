@@ -327,7 +327,7 @@
   function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function fmt(d){ return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
   function addDays(d,n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
-  var startISO = load('start','2026-12-18');
+  var startISO = load('start','2026-12-20');
   var today = new Date(); today.setHours(0,0,0,0);
 
   function weekOf(date){ var s = parseDate(startISO); return Math.floor((date - s)/864e5/7) + 1; }
@@ -631,7 +631,7 @@
         });
         return Promise.all(jobs);
       }).then(function(){
-        startISO = load('start', '2026-12-18'); document.getElementById('startDate').value = startISO;
+        startISO = load('start', '2026-12-20'); document.getElementById('startDate').value = startISO;
         document.getElementById('goalWt').value = load('goalWt', ''); angle = load('angle', 'front');
         renderAll(); renderProtein();
         status('Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
