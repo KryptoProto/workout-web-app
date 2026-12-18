@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12-Week Glute Plan</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#ffffff; --ink:#1f1b16; --muted:#6f665c; --line:#e6dfd5;
+    --accent:#c2553a; --accent-soft:#f6e1da; --good:#2f7d5b; --good-soft:#dcefe5;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16130f; --card:#211d18; --ink:#f2ece4; --muted:#a89d90; --line:#352f28;
+      --accent:#e2775b; --accent-soft:#3a251e; --good:#5cbf92; --good-soft:#1f3329; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 110px}
+  header h1{font-size:26px;line-height:1.15;margin:4px 0 2px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .progress{height:8px;background:var(--line);border-radius:99px;margin:14px 0 6px;overflow:hidden}
+  .progress>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+  .card h2{font-size:18px;margin:0 0 4px}
+  .card h3{font-size:15px;margin:16px 0 6px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent);margin-right:6px}
+  .pill.good{background:var(--good-soft);color:var(--good)}
+  .ex{border-top:1px solid var(--line);padding:14px 0 4px}
+  .ex:first-of-type{border-top:0}
+  .ex-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .ex-name{font-weight:650;text-decoration:none}
+  .ex-dose{font-size:14px;font-weight:600;white-space:nowrap}
+  .ex-musc{font-size:13px;color:var(--muted);margin:3px 0 2px}
+  .ex-note{font-size:13px;margin:0 0 8px}
+  .sets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .set{min-width:52px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:transparent;
+    color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .set.done{background:var(--good);border-color:var(--good);color:#fff}
+  .rest-day{text-align:center;padding:26px 16px}
+  .rest-day .big{font-size:40px}
+  ul.clean{padding-left:18px;margin:6px 0}
+  ul.clean li{margin:4px 0}
+  .check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .check:first-of-type{border-top:0}
+  .check input{width:22px;height:22px;margin-top:1px;accent-color:var(--good);flex:none}
+  label.field{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input[type=number],input[type=date],input[type=text],input[type=password]{width:100%;font:inherit;padding:10px 12px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{font:inherit;font-weight:600;padding:11px 16px;border-radius:12px;border:0;background:var(--accent);
+    color:#fff;cursor:pointer;width:100%;margin-top:10px}
+  .btn.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+  .big-num{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:6px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 4px;border-top:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
+  .seg{display:flex;gap:6px;margin:10px 0 2px;overflow-x:auto}
+  .seg button{flex:none;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;
+    border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+  nav.tabs button{flex:1;background:none;border:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);
+    padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav.tabs button .ic{font-size:20px;line-height:1}
+  nav.tabs button.on{color:var(--accent)}
+  .hidden{display:none}
+  .alert{background:var(--accent-soft);border-color:transparent}
+  .small{font-size:13px;color:var(--muted)}
+  .mmap{width:100%;height:auto;display:block;margin-top:6px}
+  .mmap .out{fill:none;stroke:var(--muted);stroke-width:1.25}
+  .mmap .lead{fill:none;stroke:var(--muted);stroke-width:1}
+  .mmap text{fill:var(--ink);font-size:13px;font-weight:650}
+  .mmap text.cap{fill:var(--muted);font-weight:400;font-size:11.5px}
+  .mmap .m{fill-opacity:.4;stroke-width:1.25}
+  .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin-top:10px;font-size:13px}
+  .legend span{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+  .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+  .slot{position:relative;aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:12px;display:flex;
+    align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:600;color:var(--muted);
+    overflow:hidden;cursor:pointer;background:var(--bg)}
+  .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .slot .plus{font-size:22px;line-height:1;margin-bottom:4px}
+  .slot .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:99px;font-size:11px}
+  .slot .x{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer}
+  .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .compare figure{margin:0}
+  .compare figcaption{font-size:13px;font-weight:600;margin-top:4px;text-align:center}
+  .compare .slot{cursor:default}
+  .wk-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
+  .wk-head h3{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>12-Week Glute Plan</h1>
+    <p id="dateLine"></p>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="meta"><span id="weekLabel"></span><span id="endLabel"></span></div>
+  </header>
+
+  <!-- TODAY -->
+  <section id="tab-today"></section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" class="hidden">
+    <div class="card">
+      <h2>Weekly schedule</h2>
+      <table>
+        <tr><th>Day</th><th>Workout</th></tr>
+        <tr><td>Monday</td><td>Workout A</td></tr>
+        <tr><td>Tuesday</td><td>Workout B + Core</td></tr>
+        <tr><td>Wednesday</td><td>Rest</td></tr>
+        <tr><td>Thursday</td><td>Workout A</td></tr>
+        <tr><td>Friday</td><td>Workout B + Core</td></tr>
+        <tr><td>Weekend</td><td>Rest</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>How to train</h2>
+      <ul class="clean">
+        <li><b>Effort:</b> end every set 0–1 reps short of failure; take the last set of each exercise to failure with clean form.</li>
+        <li><b>Rest:</b> 60–90 seconds between sets, 2 minutes on the first exercise.</li>
+        <li><b>Recovery:</b> never train glutes 3 days in a row. Still sore and weak? Take an extra rest day.</li>
+        <li><b>Warm-up (5 min):</b> 20 glute bridges, 10 bodyweight squats, 10 leg swings per side.</li>
+        <li><b>Form:</b> squeeze your glutes hard at the top of every rep and keep your ribs down.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Muscles your plan works</h2>
+      <p class="sub">Glute max builds overall size, glute medius builds the upper and side shape, and hamstrings shape where the glute meets the thigh.</p>
+      <div id="mmap"></div>
+    </div>
+    <div class="card">
+      <h2>Browse workouts</h2>
+      <div class="seg" id="phaseSeg"></div>
+      <div id="browse"></div>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section id="tab-food" class="hidden">
+    <div class="card">
+      <h2>Daily protein</h2>
+      <p class="sub">Aim for 0.7–1 g per pound of your goal bodyweight, every day.</p>
+      <label class="field" for="goalWt">Goal bodyweight (lb)</label>
+      <input type="number" id="goalWt" inputmode="numeric" placeholder="e.g. 150">
+      <div id="proteinOut"></div>
+    </div>
+    <div class="card">
+      <h2>Easy protein sources</h2>
+      <table>
+        <tr><th>Food</th><th>Serving</th><th>Protein</th></tr>
+        <tr><td>Chicken breast</td><td>4 oz cooked</td><td>35 g</td></tr>
+        <tr><td>Canned tuna</td><td>1 can</td><td>25 g</td></tr>
+        <tr><td>Protein powder</td><td>1 scoop</td><td>20–25 g</td></tr>
+        <tr><td>Cottage cheese</td><td>1 cup</td><td>25 g</td></tr>
+        <tr><td>Greek yogurt</td><td>1 cup</td><td>20 g</td></tr>
+        <tr><td>Eggs</td><td>3 large</td><td>18 g</td></tr>
+        <tr><td>Lean beef or turkey</td><td>4 oz cooked</td><td>25–30 g</td></tr>
+        <tr><td>Lentils or beans</td><td>1 cup cooked</td><td>15–18 g</td></tr>
+      </table>
+      <p class="small">Approximate values.</p>
+    </div>
+    <div class="card">
+      <h2>Example day (about 130 g)</h2>
+      <ul class="clean">
+        <li>Breakfast: 3 eggs + Greek yogurt (about 38 g)</li>
+        <li>Lunch: chicken breast wrap or salad (about 35 g)</li>
+        <li>Snack: protein shake (about 25 g)</li>
+        <li>Dinner: 4 oz lean beef or turkey with rice and vegetables (about 30 g)</li>
+      </ul>
+      <h3>Also</h3>
+      <ul class="clean">
+        <li>Eat slightly more than usual so your muscles have material to grow.</li>
+        <li>Sleep 7–9 hours. Growth happens during recovery.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="tab-progress" class="hidden">
+    <div class="card" id="gearCard">
+      <h2>Equipment (order in week 6)</h2>
+      <div id="gearList"></div>
+    </div>
+    <div class="card">
+      <h2>Hip measurement log</h2>
+      <p class="sub">Measure at the widest point every 2 weeks.</p>
+      <div class="row">
+        <div><label class="field" for="mDate">Date</label><input type="date" id="mDate"></div>
+        <div><label class="field" for="mVal">Hips (in)</label><input type="number" id="mVal" step="0.1" inputmode="decimal"></div>
+      </div>
+      <button class="btn" id="mAdd">Add measurement</button>
+      <div id="mList"></div>
+    </div>
+    <div class="card">
+      <h2>Sync across devices</h2>
+      <p class="sub">Saves your sets, measurements, checklists and photos to a private GitHub repo, so every phone or computer you sign in on shows the same data.</p>
+      <div class="row">
+        <div><label class="field" for="syncOwner">GitHub username</label><input type="text" id="syncOwner" autocomplete="off" autocapitalize="off"></div>
+        <div><label class="field" for="syncRepo">Private repo</label><input type="text" id="syncRepo" autocomplete="off" autocapitalize="off"></div>
+      </div>
+      <label class="field" for="syncToken">Access token</label>
+      <input type="password" id="syncToken" autocomplete="off" placeholder="github_pat_…">
+      <button class="btn" id="syncSave">Connect and sync</button>
+      <button class="btn ghost hidden" id="syncOff">Disconnect this device</button>
+      <p class="small" id="syncStatus" style="margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <label class="field" for="startDate">Start date</label>
+      <input type="date" id="startDate">
+      <button class="btn ghost" id="resetBtn">Clear today's checked sets</button>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section id="tab-photos" class="hidden">
+    <div class="card">
+      <h2>Before and now</h2>
+      <p class="sub">Your first photo next to your latest, same angle.</p>
+      <div class="seg" id="angleSeg"></div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <div class="card">
+      <h2>Progress photos</h2>
+      <p class="sub">Every 2 weeks: front, side and back, same spot, same lighting, same clothes. Tap a box to add a photo. Photos save on this device, and to your private GitHub repo when sync is on (Progress tab).</p>
+      <div id="photoWeeks"></div>
+      <p class="small" id="photoNote"></p>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" class="hidden">
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-tab="today" class="on"><span class="ic">●</span>Today</button>
+  <button data-tab="plan"><span class="ic">▤</span>Plan</button>
+  <button data-tab="food"><span class="ic">◐</span>Protein</button>
+  <button data-tab="photos"><span class="ic">◧</span>Photos</button>
+  <button data-tab="progress"><span class="ic">▲</span>Progress</button>
+</nav>
+
+<script>
+(function(){
+  // ---------- storage (safe) ----------
+  var mem = {};
+  function load(k, d){ try{ var v = localStorage.getItem('glute.'+k); return v==null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch(e){ return k in mem ? mem[k] : d; } }
+  function saveLocal(k, v){ mem[k] = v; try{ localStorage.setItem('glute.'+k, JSON.stringify(v)); }catch(e){} }
+  function save(k, v){ saveLocal(k, v); if (window.__sync) window.__sync.changed(); }
+
+  // ---------- data ----------
+  var yt = function(q){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' tutorial'); };
+  function E(name, q, musc, sets, reps, note){ return {name:name, url:yt(q), musc:musc, sets:sets, reps:reps, note:note}; }
+
+  var PHASES = [
+    { id:1, name:'Phase 1 · Bodyweight', weeks:[1,6],
+      A:[ E('Single-leg glute bridge','single leg glute bridge form','Glute max, hamstrings: builds main glute size and evens out sides',4,'10–15 / leg','Pause 2 sec at the top'),
+          E('Bulgarian split squat','bulgarian split squat glute focus','Glutes, quads, inner thighs: deep-stretch glute growth',3,'10–12 / leg','Back foot on a chair, lean slightly forward'),
+          E('Single-leg Romanian deadlift','single leg romanian deadlift bodyweight','Lower glutes, hamstrings: shapes where glute meets thigh',3,'10 / leg','Hinge at the hips, soft knee'),
+          E('Frog pumps','frog pumps glute exercise','Glute max: high-rep volume, mind-muscle connection',3,'25–30','Soles of feet together, fast reps') ],
+      B:[ E('Hip thrust (back on couch)','couch hip thrust at home','Glute max: the main glute builder',4,'15–20','Single-leg once 20 is easy'),
+          E('Reverse lunge','reverse lunge glute focus','Glutes, quads: glute work that is easy on knees',3,'12 / leg','Step back, lean forward slightly'),
+          E('Side-lying leg raise','side lying leg raise glute medius','Glute medius: upper and side glute for a rounder shape',3,'15–20 / leg','Toes pointed slightly down'),
+          E('Glute bridge hold','glute bridge hold form','Glute max: full squeeze, time under tension',3,'30–45 sec','Squeeze the whole time') ] },
+    { id:2, name:'Phase 2 · Bands + dumbbell', weeks:[7,9],
+      A:[ E('Dumbbell hip thrust','dumbbell hip thrust at home','Glute max: main glute builder, now loaded',4,'8–12','Dumbbell on hips, on a towel'),
+          E('Dumbbell Bulgarian split squat','dumbbell bulgarian split squat glutes','Glutes, quads, inner thighs: loaded deep stretch',3,'8–12 / leg','Weight at chest or by your side'),
+          E('Dumbbell Romanian deadlift','dumbbell romanian deadlift form','Lower glutes, hamstrings, lower back: lifts the bottom of the glutes',3,'10–12','Push hips back, flat back'),
+          E('Banded seated abduction','banded seated hip abduction','Glute medius and minimus: fills out upper and side glutes',3,'20–25','Lean forward slightly') ],
+      B:[ E('Single-leg hip thrust','single leg hip thrust dumbbell','Glute max: heavier per side, evens out sides',3,'10–12 / leg','Dumbbell on working hip, full lockout'),
+          E('Goblet squat','goblet squat form','Glutes, quads, core: overall lower-body size',3,'10–12','Sit deep, knees out'),
+          E('Banded kickback','resistance band glute kickback','Upper glute max: builds the top "shelf"',3,'15 / leg','Band around a sturdy anchor'),
+          E('Banded side walk','banded lateral side walk form','Glute medius: side glute size, hip stability',3,'15 steps each way','Stay low, toes forward') ] },
+    { id:3, name:'Phase 3 · Heavier + harder', weeks:[10,12],
+      A:[ E('Paused dumbbell hip thrust','paused hip thrust dumbbell','Glute max, glute medius: more tension at the top',5,'8–10','3-sec pause, band around knees'),
+          E('Deficit Bulgarian split squat','deficit bulgarian split squat','Glutes, quads, inner thighs: deeper stretch, more growth',4,'8–10 / leg','Front foot on a step'),
+          E('Single-leg dumbbell RDL','single leg dumbbell romanian deadlift','Lower glutes, hamstrings: shapes glute-thigh line',3,'8–10 / leg','Slow on the way down'),
+          E('Banded seated abduction','banded seated hip abduction','Glute medius and minimus: upper and side fullness',3,'25–30','Final set to failure') ],
+      B:[ E('B-stance hip thrust','b stance hip thrust','Glute max: near single-leg load, more stability',5,'10 / leg','Most weight on the back leg'),
+          E('Dumbbell reverse lunge','dumbbell reverse lunge glutes','Glutes, quads: loaded and knee-friendly',3,'10 / leg','Lean forward slightly'),
+          E('Banded kickback','resistance band glute kickback','Upper glute max: rounds the top of the glutes',3,'15–20 / leg','Pause at full extension'),
+          E('Banded frog pumps','banded frog pumps','Glute max: high-rep finisher',2,'30+','Finish with a burn') ] }
+  ];
+  var CORE = [
+    E('Dead bug','dead bug exercise form','Deep abs: firmer, flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
+    E('Reverse crunch','reverse crunch form','Lower abs: lower belly strength',3,'12–15','Curl hips up, no swinging'),
+    E('Plank','plank proper form','Whole core: bracing that protects your back',3,'30–60 sec','Squeeze glutes, ribs down'),
+    E('Side plank','side plank form','Obliques, glute medius: firms the sides of the waist',3,'20–45 sec / side','Hips high, straight line'),
+    E('Bird dog','bird dog exercise form','Lower back, glutes, deep abs: spine stability',2,'10 / side','Slow, keep hips level')
+  ];
+  var CORE_PLUS = E('Dumbbell suitcase carry','suitcase carry','Obliques, grip, whole core: anti-lean strength',3,'30–40 steps / hand','Stand tall, don\'t lean');
+  var WEEK_TIPS = {
+    1:'Learn the movements. Stay at the low end of the reps.',
+    2:'Hit the top of every rep range.',
+    3:'Take 3 seconds to lower each rep and pause 1 second at the bottom.',
+    4:'Add 1 set to the first two exercises of each workout.',
+    5:'Switch to single-leg hip thrusts and add a 3-second squeeze at the top of every bridge and thrust.',
+    6:'Lower each rep over 4 seconds and take your last set of each exercise to failure. Order your equipment this week.',
+    7:'Pick weights that let you reach the bottom of each rep range with good form.',
+    8:'Top of the rep range on every set? Add 2.5–5 lb or use a heavier band.',
+    9:'Keep adding weight whenever you hit the top of the range.',
+    10:'Single-leg work and pauses make the same weight harder. Push every set.',
+    11:'Last set of every exercise to failure, clean form only.',
+    12:'Final week. Take your final photos and measurements at the end of it.'
+  };
+  var GEAR = [
+    ['band','Fabric hip circle band (medium or heavy)','about $15–25'],
+    ['db','Adjustable dumbbell (up to 25–50 lb) or a 25–35 lb kettlebell','about $40–150'],
+    ['loops','Long loop resistance bands (set of 3–5)','about $20–35'],
+    ['mat','Exercise mat or thick towel (optional)','about $15–25']
+  ];
+  // Mon A, Tue B, Thu A, Fri B
+  var DAYPLAN = {1:'A', 2:'B', 4:'A', 5:'B'};
+  var DAYNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  // ---------- dates ----------
+  function parseDate(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function fmt(d){ return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
+  function addDays(d,n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  var startISO = load('start','2026-12-18');
+  var today = new Date(); today.setHours(0,0,0,0);
+
+  function weekOf(date){ var s = parseDate(startISO); return Math.floor((date - s)/864e5/7) + 1; }
+  function phaseFor(w){ for (var i=0;i<PHASES.length;i++){ if (w>=PHASES[i].weeks[0] && w<=PHASES[i].weeks[1]) return PHASES[i]; } return null; }
+
+  // ---------- render helpers ----------
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function exHTML(ex, key, interactive, extraSets){
+    var n = ex.sets + (extraSets||0), done = interactive ? load('sets.'+key, []) : [];
+    var btns = '';
+    if (interactive){ for (var i=0;i<n;i++){ btns += '<button class="set'+(done.indexOf(i)>-1?' done':'')+'" data-key="'+key+'" data-i="'+i+'">Set '+(i+1)+'</button>'; } }
+    return '<div class="ex"><div class="ex-head"><a class="ex-name" href="'+ex.url+'" target="_blank" rel="noopener">'+esc(ex.name)+' ↗</a>'+
+      '<span class="ex-dose">'+n+' × '+esc(ex.reps)+'</span></div>'+
+      '<div class="ex-musc">'+esc(ex.musc)+'</div><p class="ex-note">'+esc(ex.note)+'</p>'+
+      (interactive ? '<div class="sets">'+btns+'</div>' : '')+'</div>';
+  }
+  function extraFor(w, which, idx){
+    // week 4 onward in phase 1: +1 set on first two exercises
+    if (w>=4 && w<=6 && idx<2) return 1;
+    return 0;
+  }
+
+  // ---------- header ----------
+  function renderHeader(){
+    var s = parseDate(startISO), end = addDays(s, 83), w = weekOf(today);
+    var pct = Math.max(0, Math.min(100, ((today - s)/864e5 + 1) / 84 * 100));
+    document.getElementById('dateLine').textContent = fmt(today);
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('weekLabel').textContent = w < 1 ? 'Starts ' + fmt(s) : (w > 12 ? 'Plan complete' : 'Week ' + w + ' of 12');
+    document.getElementById('endLabel').textContent = 'Ends ' + fmt(end);
+  }
+
+  // ---------- today ----------
+  function renderToday(){
+    var el = document.getElementById('tab-today'), w = weekOf(today), ph = phaseFor(w), dow = today.getDay();
+    var html = '';
+    if (w < 1){ el.innerHTML = '<div class="card rest-day"><div class="big">⏳</div><h2>Your plan starts '+fmt(parseDate(startISO))+'</h2></div>'; return; }
+    if (w > 12){ el.innerHTML = '<div class="card rest-day"><div class="big">🏁</div><h2>12 weeks done</h2><p class="sub">Take your final photos and compare them with week 1.</p></div>'; return; }
+    if (w === 6) html += '<div class="card alert"><h2>Order your equipment this week</h2><p class="sub" style="margin:0">It should arrive before week 7. See the Progress tab.</p></div>';
+    html += '<div class="card"><span class="pill">'+esc(ph.name)+'</span><span class="pill good">Week '+w+'</span>'+
+            '<h3 style="margin-top:12px">This week</h3><p class="sub" style="margin:0">'+esc(WEEK_TIPS[w])+'</p></div>';
+    var which = DAYPLAN[dow], dkey = iso(today);
+    if (!which){
+      var next = 1; while(!DAYPLAN[(dow+next)%7]) next++;
+      html += '<div class="card rest-day"><div class="big">🛌</div><h2>Rest day</h2><p class="sub">Recovery is when your glutes grow. Hit your protein and sleep 7–9 hours.</p>'+
+              '<p class="small">Next: Workout '+DAYPLAN[(dow+next)%7]+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
+    } else {
+      html += '<div class="card"><h2>Workout '+which+'</h2><p class="sub">'+DAYNAMES[dow]+' · tap each set when it\'s done</p>';
+      ph[which].forEach(function(ex, i){ html += exHTML(ex, dkey+'.'+which+'.'+i, true, ph.id===1 ? extraFor(w, which, i) : 0); });
+      html += '</div>';
+      if (which === 'B'){
+        html += '<div class="card"><h2>Core</h2><p class="sub">Right after Workout B</p>';
+        CORE.forEach(function(ex, i){ html += exHTML(ex, dkey+'.core.'+i, true); });
+        if (w >= 7) html += exHTML(CORE_PLUS, dkey+'.core.plus', true);
+        html += '</div>';
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  // ---------- plan browse ----------
+  var browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id;
+  function renderBrowse(){
+    var seg = document.getElementById('phaseSeg');
+    seg.innerHTML = PHASES.map(function(p){ return '<button data-ph="'+p.id+'" class="'+(p.id===browsePhase?'on':'')+'">Weeks '+p.weeks[0]+'–'+p.weeks[1]+'</button>'; }).join('') +
+      '<button data-ph="core" class="'+(browsePhase==='core'?'on':'')+'">Core</button>';
+    var html = '';
+    if (browsePhase === 'core'){
+      html += '<h3>Core · after each Workout B</h3>'; CORE.forEach(function(ex){ html += exHTML(ex,'',false); });
+      html += '<h3>Add from week 7</h3>' + exHTML(CORE_PLUS,'',false);
+    } else {
+      var p = PHASES[browsePhase-1];
+      html += '<h3>Workout A</h3>'; p.A.forEach(function(ex){ html += exHTML(ex,'',false); });
+      html += '<h3>Workout B</h3>'; p.B.forEach(function(ex){ html += exHTML(ex,'',false); });
+      if (p.id===1) html += '<p class="small">Weeks 4–6: add 1 set to the first two exercises of each workout.</p>';
+    }
+    document.getElementById('browse').innerHTML = html;
+  }
+
+  // ---------- protein ----------
+  function renderProtein(){
+    var v = parseFloat(document.getElementById('goalWt').value), out = document.getElementById('proteinOut');
+    if (!v || v < 60 || v > 400){ out.innerHTML = ''; return; }
+    var lo = Math.round(v*0.7), hi = Math.round(v), mid = Math.round(v*0.85);
+    out.innerHTML = '<p class="big-num">'+mid+' g / day</p><p class="sub">Range '+lo+'–'+hi+' g · about '+Math.round(mid/4)+' g per meal over 4 meals</p>';
+  }
+
+  // ---------- progress ----------
+  function renderGear(){
+    var got = load('gear', {});
+    document.getElementById('gearList').innerHTML = GEAR.map(function(g){
+      return '<label class="check"><input type="checkbox" data-gear="'+g[0]+'"'+(got[g[0]]?' checked':'')+'><span><b>'+esc(g[1])+'</b><br><span class="small">'+esc(g[2])+'</span></span></label>';
+    }).join('');
+  }
+  function renderMeasure(){
+    var list = load('measure', []).slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; });
+    var el = document.getElementById('mList');
+    if (!list.length){ el.innerHTML = '<p class="small" style="margin-top:12px">No measurements yet.</p>'; return; }
+    var first = list[list.length-1].v;
+    el.innerHTML = '<table style="margin-top:12px"><tr><th>Date</th><th>Hips</th><th>Change</th><th></th></tr>' + list.map(function(m, i){
+      var ch = (m.v - first); var chs = (ch>0?'+':'') + ch.toFixed(1) + ' in';
+      return '<tr><td>'+fmt(parseDate(m.d))+'</td><td>'+m.v.toFixed(1)+' in</td><td>'+(i===list.length-1?'start':chs)+'</td>'+
+             '<td><button class="set" style="min-width:0;height:30px;padding:0 10px" data-del="'+m.d+'">×</button></td></tr>';
+    }).join('') + '</table>';
+  }
+  // ---------- muscle map ----------
+  function renderMap(){
+    var C = {gmax:'#3b7dd8', gmed:'#e8743b', ham:'#19a979', back:'#6b7fa3', inner:'#d44a8a', abs:'#2e9d3a', obl:'#7b5cc4', quad:'#e05a5a'};
+    var out = 'M70 70 C66 105 56 130 58 150 C60 180 84 200 88 232 C92 270 86 300 82 330 C76 370 60 400 54 430 C60 455 64 480 58 510 C52 535 40 550 34 562 L18 562 C14 540 12 510 12 480 C12 455 16 440 14 430 C12 380 6 320 4 290 L0 262';
+    function pair(d, c){ return '<path class="m" d="'+d+'" fill="'+c+'" stroke="'+c+'"/><path class="m" d="'+d+'" fill="'+c+'" stroke="'+c+'" transform="scale(-1 1)"/>'; }
+    function body(front){ return '<path class="out" d="'+out+'"/><path class="out" d="'+out+'" transform="scale(-1 1)"/>' +
+      (front ? '<path class="lead" d="M62 222 C44 238 22 252 4 264"/><path class="lead" d="M62 222 C44 238 22 252 4 264" transform="scale(-1 1)"/>' : '<path class="lead" d="M0 80 V205"/>'); }
+    var back = [
+      ['M6 86 C20 86 26 110 26 140 C26 170 22 190 14 205 L6 205 Z', C.back],
+      ['M34 180 C56 170 80 186 86 214 C70 222 46 214 34 200 Z', C.gmed],
+      ['M4 205 C20 195 48 196 70 205 C86 214 90 240 86 262 C80 285 58 298 32 296 C16 294 6 286 2 276 Z', C.gmax],
+      ['M44 300 C60 320 66 360 58 410 C54 420 48 424 44 420 C40 390 38 340 40 305 Z', C.ham],
+      ['M14 300 C28 302 38 330 38 370 C38 400 30 418 24 422 C18 410 14 360 14 300 Z', C.ham]
+    ];
+    var front = [
+      ['M2 90 H22 V114 H2 Z', C.abs], ['M2 118 H22 V142 H2 Z', C.abs], ['M2 146 H22 V170 H2 Z', C.abs],
+      ['M2 174 H22 V205 C22 212 14 216 2 218 Z', C.abs],
+      ['M28 96 C42 98 56 110 58 150 C60 175 56 195 44 212 C36 200 30 170 28 140 Z', C.obl],
+      ['M58 262 C78 280 82 330 74 380 C70 405 62 420 54 424 C52 380 52 320 58 262 Z', C.quad],
+      ['M34 250 C50 260 54 300 52 350 C50 390 44 410 38 414 C32 400 28 350 28 300 C28 275 30 260 34 250 Z', C.quad],
+      ['M24 360 C34 370 38 395 34 418 C28 424 20 420 18 410 C16 390 18 370 24 360 Z', C.quad],
+      ['M4 268 C14 262 24 262 28 272 C28 300 24 330 18 350 C14 330 8 300 4 268 Z', C.inner]
+    ];
+    var svg = '<svg class="mmap" viewBox="0 0 760 612" role="img" aria-label="Muscle map, back and front view">' +
+      '<g transform="translate(230 0)">' + body(false) + back.map(function(p){ return pair(p[0], p[1]); }).join('') + '</g>' +
+      '<g transform="translate(540 0)">' + body(true) + front.map(function(p){ return pair(p[0], p[1]); }).join('') + '</g>' +
+      '<g class="lead"><path d="M124 140 H205"/><path d="M124 196 H148"/><path d="M124 250 H146"/><path d="M124 360 H168"/>' +
+      '<path d="M552 90 V78 H640"/><path d="M598 150 H640"/><path d="M620 330 H640"/><path d="M528 266 V236 H446"/></g>' +
+      '<text x="24" y="144">Lower back</text><text x="24" y="200">Glute medius</text><text x="24" y="254">Glute max</text>' +
+      '<text x="24" y="364">Hamstrings</text><text x="648" y="82">Abs</text><text x="648" y="154">Obliques</text>' +
+      '<text x="648" y="334">Quads</text><text x="440" y="240" text-anchor="end">Inner thighs</text>' +
+      '<text class="cap" x="230" y="596" text-anchor="middle">Back view</text><text class="cap" x="540" y="596" text-anchor="middle">Front view</text></svg>';
+    var legend = [['Glute max','gmax','Main glute size'],['Glute medius','gmed','Upper and side shape'],['Hamstrings','ham','Glute-thigh line'],
+      ['Quads','quad','Front of thigh'],['Inner thighs','inner','Hip and thigh shape'],['Abs','abs','Firmer midsection'],
+      ['Obliques','obl','Sides of the waist'],['Lower back','back','Spine support']];
+    document.getElementById('mmap').innerHTML = svg + '<div class="legend">' + legend.map(function(l){
+      return '<div><span style="background:'+C[l[1]]+'"></span><b>'+l[0]+'</b> · '+l[2]+'</div>'; }).join('') + '</div>';
+  }
+
+  // ---------- photos (IndexedDB, falls back to memory) ----------
+  var photoMem = {}, photos = {}, dbp = null, angle = load('angle','front'), pending = null;
+  var ANGLES = ['front','side','back'], PWEEKS = [1,3,5,7,9,11,12];
+  function openDB(){
+    if (dbp) return dbp;
+    dbp = new Promise(function(res, rej){
+      try{ var r = indexedDB.open('glutePhotos', 1);
+        r.onupgradeneeded = function(){ r.result.createObjectStore('p'); };
+        r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); };
+      }catch(e){ rej(e); }
+    });
+    return dbp;
+  }
+  function dbAll(){ return openDB().then(function(db){ return new Promise(function(res){
+      var out = {}, tx = db.transaction('p'), st = tx.objectStore('p'), c = st.openCursor();
+      c.onsuccess = function(){ var cur = c.result; if (cur){ out[cur.key] = cur.value; cur.continue(); } else res(out); };
+      c.onerror = function(){ res(out); };
+    }); }).catch(function(){ return photoMem; }); }
+  function idbPut(k, v){ photos[k] = v; return openDB().then(function(db){ return new Promise(function(res){
+      var tx = db.transaction('p','readwrite'); tx.objectStore('p').put(v, k); tx.oncomplete = res; tx.onerror = res; }); })
+      .catch(function(){ photoMem[k] = v; document.getElementById('photoNote').textContent = 'This browser is not saving photos; they will be gone when you close the page.'; }); }
+  function idbDel(k){ delete photos[k]; delete photoMem[k]; return openDB().then(function(db){ return new Promise(function(res){
+      var tx = db.transaction('p','readwrite'); tx.objectStore('p').delete(k); tx.oncomplete = res; tx.onerror = res; }); }).catch(function(){}); }
+  function dbPut(k, v){ return idbPut(k, v).then(function(){ if (window.__sync) window.__sync.photoPut(k, v); }); }
+  function dbDel(k){ return idbDel(k).then(function(){ if (window.__sync) window.__sync.photoDel(k); }); }
+  function shrink(file){ return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){ var m = 1000, s = Math.min(1, m / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas'); cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', 0.82)); };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(); }; img.src = url; }); }
+  function slotHTML(k, label, interactive){
+    var src = photos[k];
+    if (src) return '<div class="slot"'+(interactive?' data-slot="'+k+'"':'')+'><img src="'+src+'" alt="'+label+'"><span class="tag">'+label+'</span>'+
+      (interactive?'<button class="x" data-delphoto="'+k+'" aria-label="Remove photo">×</button>':'')+'</div>';
+    return '<div class="slot"'+(interactive?' data-slot="'+k+'"':'')+'>'+(interactive?'<span class="plus">+</span>':'')+label+'</div>';
+  }
+  function renderPhotoTab(){
+    var s = parseDate(startISO), cur = weekOf(today);
+    document.getElementById('photoWeeks').innerHTML = PWEEKS.map(function(w){
+      var d = addDays(s, (w-1)*7 + (w===12?6:0));
+      return '<div class="wk-head"><h3>Week '+w+(w===cur || (w===cur-1 && w%2) ? ' · now' : '')+'</h3><span class="small">'+fmt(d)+'</span></div>' +
+        '<div class="slots">' + ANGLES.map(function(a){ return slotHTML('w'+w+'-'+a, a.charAt(0).toUpperCase()+a.slice(1), true); }).join('') + '</div>';
+    }).join('');
+    document.getElementById('angleSeg').innerHTML = ANGLES.map(function(a){
+      return '<button data-angle="'+a+'" class="'+(a===angle?'on':'')+'">'+a.charAt(0).toUpperCase()+a.slice(1)+'</button>'; }).join('');
+    var have = PWEEKS.filter(function(w){ return photos['w'+w+'-'+angle]; });
+    var cmp = document.getElementById('compare');
+    if (!have.length){ cmp.innerHTML = '<p class="small" style="grid-column:1/-1">Add a '+angle+' photo below to start.</p>'; return; }
+    var a = have[0], b = have[have.length-1];
+    cmp.innerHTML = '<figure>'+slotHTML('w'+a+'-'+angle, 'Week '+a, false)+'<figcaption>Week '+a+'</figcaption></figure>' +
+      '<figure>'+(a===b ? '<div class="slot">Add a later photo</div>' : slotHTML('w'+b+'-'+angle, 'Week '+b, false))+'<figcaption>'+(a===b?'Later':'Week '+b)+'</figcaption></figure>';
+  }
+
+  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); }
+
+  // ---------- events ----------
+  document.addEventListener('click', function(e){
+    var sl = e.target.closest('[data-slot]');
+    if (sl && !e.target.closest('button')){ pending = sl.dataset.slot; var fi = document.getElementById('photoInput'); fi.value = ''; fi.click(); return; }
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.key !== undefined && t.dataset.i !== undefined){
+      var k = 'sets.'+t.dataset.key, arr = load(k, []), i = +t.dataset.i, at = arr.indexOf(i);
+      if (at>-1) arr.splice(at,1); else arr.push(i);
+      save(k, arr); t.classList.toggle('done'); return;
+    }
+    if (t.dataset.tab){
+      document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b===t); });
+      ['today','plan','food','photos','progress'].forEach(function(id){ document.getElementById('tab-'+id).classList.toggle('hidden', id!==t.dataset.tab); });
+      window.scrollTo(0,0); return;
+    }
+    if (t.dataset.ph){ browsePhase = t.dataset.ph==='core' ? 'core' : +t.dataset.ph; renderBrowse(); return; }
+    if (t.dataset.delphoto){ e.stopPropagation(); dbDel(t.dataset.delphoto).then(renderPhotoTab); return; }
+    if (t.dataset.angle){ angle = t.dataset.angle; save('angle', angle); renderPhotoTab(); return; }
+    if (t.dataset.del){ save('measure', load('measure', []).filter(function(m){ return m.d !== t.dataset.del; })); renderMeasure(); return; }
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (t.dataset.gear){ var g = load('gear', {}); g[t.dataset.gear] = t.checked; save('gear', g); }
+    if (t.dataset.photo){ var p = load('photos', {}); p[t.dataset.photo] = t.checked; save('photos', p); }
+    if (t.id === 'startDate' && t.value){ startISO = t.value; save('start', startISO); browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id; renderAll(); }
+  });
+  document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); });
+  document.getElementById('mAdd').addEventListener('click', function(){
+    var d = document.getElementById('mDate').value, v = parseFloat(document.getElementById('mVal').value);
+    if (!d || !v) return;
+    var list = load('measure', []).filter(function(m){ return m.d !== d; }); list.push({d:d, v:v}); save('measure', list);
+    document.getElementById('mVal').value = ''; renderMeasure();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    var dkey = iso(today);
+    try{ Object.keys(localStorage).forEach(function(k){ if (k.indexOf('glute.sets.'+dkey)===0) localStorage.removeItem(k); }); }catch(e){}
+    Object.keys(mem).forEach(function(k){ if (k.indexOf('sets.'+dkey)===0) delete mem[k]; });
+    if (window.__sync) window.__sync.changed();
+    renderToday();
+  });
+
+  document.getElementById('photoInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0], k = pending; if (!f || !k) return;
+    shrink(f).then(function(data){ return dbPut(k, data); }).then(renderPhotoTab)
+      .catch(function(){ document.getElementById('photoNote').textContent = 'That photo could not be read. Try a JPEG or PNG.'; });
+  });
+
+  // ---------- GitHub sync (private data repo) ----------
+  (function(){
+    var CFG_KEY = 'glute_sync', cfg = null, shas = {}, timer = null, busy = false, again = false;
+    try{ cfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }catch(e){}
+    var $s = document.getElementById('syncStatus');
+    function status(t){ $s.textContent = t; }
+    function api(path, opts){
+      opts = opts || {};
+      return fetch('https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + path, {
+        method: opts.method || 'GET', cache: 'no-store',
+        headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' },
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(function(r){
+        if (r.status === 404) return null;
+        if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t.slice(0, 120)); });
+        return r.json();
+      });
+    }
+    function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+    function unb64(s){ return decodeURIComponent(escape(atob(s.replace(/\n/g, '')))); }
+    function snapshot(){
+      var data = {};
+      try{ Object.keys(localStorage).forEach(function(k){ if (k.indexOf('glute.') === 0){ try{ data[k.slice(6)] = JSON.parse(localStorage.getItem(k)); }catch(e){} } }); }catch(e){}
+      Object.keys(mem).forEach(function(k){ if (!(k in data)) data[k] = mem[k]; });
+      return data;
+    }
+    function push(){
+      if (!cfg) return;
+      if (busy){ again = true; return; }
+      busy = true; status('Saving…');
+      var body = { message: 'Update workout data', content: b64(JSON.stringify({ v: 1, updated: new Date().toISOString(), data: snapshot() }, null, 1)) };
+      if (shas['data.json']) body.sha = shas['data.json'];
+      api('data.json', { method: 'PUT', body: body }).then(function(r){
+        shas['data.json'] = r.content.sha; status('Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      }).catch(function(e){
+        if (/^409|^422/.test(e.message)){ delete shas['data.json']; return api('data.json').then(function(f){ if (f) shas['data.json'] = f.sha; again = true; }); }
+        status('Could not save to GitHub (' + e.message.split(' ')[0] + '). Your data is still saved on this device.');
+      }).then(function(){ busy = false; if (again){ again = false; push(); } });
+    }
+    function pull(){
+      status('Loading from GitHub…');
+      return api('data.json').then(function(f){
+        if (f){
+          shas['data.json'] = f.sha;
+          var remote = JSON.parse(unb64(f.content)).data || {};
+          Object.keys(remote).forEach(function(k){ saveLocal(k, remote[k]); });
+        } else { push(); }
+        return api('photos');
+      }).then(function(list){
+        var jobs = (list || []).filter(function(x){ return /\.jpg$/.test(x.name); }).map(function(x){
+          var k = x.name.replace(/\.jpg$/, ''); shas['photos/' + x.name] = x.sha;
+          if (photos[k]) return null;
+          return api('photos/' + x.name).then(function(p){ if (p && p.content) return idbPut(k, 'data:image/jpeg;base64,' + p.content.replace(/\n/g, '')); });
+        });
+        return Promise.all(jobs);
+      }).then(function(){
+        startISO = load('start', '2026-12-18'); document.getElementById('startDate').value = startISO;
+        document.getElementById('goalWt').value = load('goalWt', ''); angle = load('angle', 'front');
+        renderAll(); renderProtein();
+        status('Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      }).catch(function(e){
+        status(/^401|^403/.test(e.message) ? 'GitHub refused the token. Check that it can read and write this repo.' :
+               'Could not reach GitHub (' + e.message.split(' ')[0] + '). Showing what is saved on this device.');
+      });
+    }
+    function photoPut(k, v){
+      if (!cfg) return;
+      var path = 'photos/' + k + '.jpg', body = { message: 'Add photo ' + k, content: v.split(',')[1] };
+      var go = function(){ if (shas[path]) body.sha = shas[path];
+        return api(path, { method: 'PUT', body: body }).then(function(r){ shas[path] = r.content.sha; status('Photo saved to GitHub'); }); };
+      (shas[path] ? go() : api(path).then(function(f){ if (f) shas[path] = f.sha; return go(); }))
+        .catch(function(){ status('Photo kept on this device; GitHub save failed.'); });
+    }
+    function photoDel(k){
+      if (!cfg) return;
+      var path = 'photos/' + k + '.jpg';
+      (shas[path] ? Promise.resolve({ sha: shas[path] }) : api(path)).then(function(f){
+        if (!f) return; return api(path, { method: 'DELETE', body: { message: 'Remove photo ' + k, sha: f.sha } }).then(function(){ delete shas[path]; });
+      }).catch(function(){});
+    }
+    function showCfg(){
+      document.getElementById('syncOwner').value = cfg ? cfg.owner : 'KryptoProto';
+      document.getElementById('syncRepo').value = cfg ? cfg.repo : 'workout-data';
+      document.getElementById('syncToken').value = '';
+      document.getElementById('syncToken').placeholder = cfg ? 'Saved on this device' : 'github_pat_…';
+      document.getElementById('syncOff').classList.toggle('hidden', !cfg);
+      if (!cfg) status('Not connected. Data is saved on this device only.');
+    }
+    document.getElementById('syncSave').addEventListener('click', function(){
+      var owner = document.getElementById('syncOwner').value.trim(), repo = document.getElementById('syncRepo').value.trim(),
+          token = document.getElementById('syncToken').value.trim() || (cfg && cfg.token);
+      if (!owner || !repo || !token){ status('Fill in your username, repo and token.'); return; }
+      cfg = { owner: owner, repo: repo, token: token };
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){}
+      showCfg(); pull();
+    });
+    document.getElementById('syncOff').addEventListener('click', function(){
+      cfg = null; try{ localStorage.removeItem(CFG_KEY); }catch(e){} showCfg();
+    });
+    window.__sync = {
+      changed: function(){ if (!cfg) return; clearTimeout(timer); timer = setTimeout(push, 1500); },
+      photoPut: photoPut, photoDel: photoDel, pull: function(){ if (cfg) pull(); }
+    };
+    showCfg();
+  })();
+
+  // init
+  renderMap();
+  dbAll().then(function(all){ photos = all || {}; renderPhotoTab(); window.__sync.pull(); });
+  document.getElementById('startDate').value = startISO;
+  document.getElementById('mDate').value = iso(today);
+  document.getElementById('goalWt').value = load('goalWt', '');
+  renderAll(); renderProtein();
+})();
+</script>
+</body>
+</html>
