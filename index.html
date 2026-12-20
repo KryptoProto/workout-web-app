@@ -96,6 +96,17 @@
   .compare .slot{cursor:default}
   .wk-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
   .wk-head h3{margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font:inherit;font-size:14px;font-weight:600;padding:9px 12px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+  .chip small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+  .entry .x2{min-width:0;height:32px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+  .hrow{display:grid;grid-template-columns:76px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+  .htrack{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+  .htrack>div{height:100%;border-radius:99px;background:var(--accent)}
+  .htrack>div.hit{background:var(--good)}
+  .hrow b{text-align:right}
 </style>
 </head>
 <body>
@@ -148,6 +159,26 @@
 
   <!-- FOOD -->
   <section id="tab-food" class="hidden">
+    <div class="card">
+      <h2>Today's protein</h2>
+      <p class="big-num" id="pToday">0 g</p>
+      <p class="sub" id="pGoalLine"></p>
+      <div class="progress"><div id="pBar" style="width:0%"></div></div>
+      <h3>Quick add</h3>
+      <div class="chips" id="pChips"></div>
+      <h3>Custom</h3>
+      <div class="row">
+        <div><label class="field" for="pName">Food (optional)</label><input type="text" id="pName" placeholder="e.g. Protein bar" autocomplete="off"></div>
+        <div style="max-width:110px"><label class="field" for="pGrams">Protein (g)</label><input type="number" id="pGrams" inputmode="numeric" min="1"></div>
+      </div>
+      <button class="btn" id="pAdd">Add</button>
+      <div id="pList"></div>
+    </div>
+    <div class="card">
+      <h2>Protein log</h2>
+      <p class="sub">Your daily totals for the last 14 days.</p>
+      <div id="pHistory"></div>
+    </div>
     <div class="card">
       <h2>Daily protein</h2>
       <p class="sub">Aim for 0.7–1 g per pound of your goal bodyweight, every day.</p>
@@ -415,6 +446,42 @@
     out.innerHTML = '<p class="big-num">'+mid+' g / day</p><p class="sub">Range '+lo+'–'+hi+' g · about '+Math.round(mid/4)+' g per meal over 4 meals</p>';
   }
 
+  // ---------- protein tracker ----------
+  var FOODS = [['Chicken breast','4 oz',35],['Canned tuna','1 can',25],['Protein shake','1 scoop',25],['Cottage cheese','1 cup',25],
+               ['Greek yogurt','1 cup',20],['Eggs','3 large',18],['Lean beef or turkey','4 oz',28],['Lentils or beans','1 cup',16]];
+  function pTarget(){ var v = parseFloat(load('goalWt','')); return (v >= 60 && v <= 400) ? Math.round(v*0.85) : 0; }
+  function pLog(){ var l = load('protein', {}); return (l && typeof l === 'object') ? l : {}; }
+  function pAddEntry(name, g){
+    var log = pLog(), k = iso(new Date()), now = new Date();
+    (log[k] = log[k] || []).push({ n: name, g: g, t: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) });
+    save('protein', log); renderProteinLog();
+  }
+  function renderProteinLog(){
+    var log = pLog(), k = iso(new Date()), list = log[k] || [], target = pTarget();
+    var total = list.reduce(function(a, e){ return a + (+e.g || 0); }, 0);
+    document.getElementById('pToday').textContent = total + ' g';
+    document.getElementById('pGoalLine').textContent = target
+      ? (total >= target ? 'Goal of ' + target + ' g reached. Nice work.' : (target - total) + ' g to go to reach ' + target + ' g')
+      : 'Enter your goal bodyweight below to set a daily target.';
+    document.getElementById('pBar').style.width = (target ? Math.min(100, total / target * 100) : 0) + '%';
+    document.getElementById('pChips').innerHTML = FOODS.map(function(f, i){
+      return '<button class="chip" data-food="'+i+'">'+esc(f[0])+' +'+f[2]+' g<small>'+esc(f[1])+'</small></button>'; }).join('');
+    document.getElementById('pList').innerHTML = list.length ? '<h3>Logged today</h3>' + list.map(function(e, i){
+      return '<div class="entry"><span><b>'+esc(e.n || 'Protein')+'</b> · '+(+e.g)+' g <span class="small">'+esc(e.t || '')+'</span></span>'+
+             '<button class="x2" data-pdel="'+i+'" aria-label="Remove entry">Remove</button></div>'; }).join('') : '';
+    var rows = '', days = 0;
+    for (var d = 0; d < 14; d++){
+      var day = addDays(new Date(), -d), dk = iso(day), items = log[dk] || [];
+      var tot = items.reduce(function(a, e){ return a + (+e.g || 0); }, 0);
+      if (!items.length && d > 0) continue;
+      days++;
+      var max = Math.max(target || 0, tot, 1), w = Math.min(100, tot / max * 100);
+      rows += '<div class="hrow"><span>'+(d === 0 ? 'Today' : day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))+'</span>'+
+              '<div class="htrack"><div class="'+(target && tot >= target ? 'hit' : '')+'" style="width:'+w+'%"></div></div><b>'+tot+' g</b></div>';
+    }
+    document.getElementById('pHistory').innerHTML = days ? rows + (target ? '<p class="small">Green means you hit your '+target+' g goal.</p>' : '') : '<p class="small">Nothing logged yet.</p>';
+  }
+
   // ---------- progress ----------
   function renderGear(){
     var got = load('gear', {});
@@ -526,7 +593,7 @@
       '<figure>'+(a===b ? '<div class="slot">Add a later photo</div>' : slotHTML('w'+b+'-'+angle, 'Week '+b, false))+'<figcaption>'+(a===b?'Later':'Week '+b)+'</figcaption></figure>';
   }
 
-  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); }
+  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); renderProteinLog(); }
 
   // ---------- events ----------
   document.addEventListener('click', function(e){
@@ -544,6 +611,8 @@
       window.scrollTo(0,0); return;
     }
     if (t.dataset.ph){ browsePhase = t.dataset.ph==='core' ? 'core' : +t.dataset.ph; renderBrowse(); return; }
+    if (t.dataset.food !== undefined){ var f = FOODS[+t.dataset.food]; pAddEntry(f[0], f[2]); return; }
+    if (t.dataset.pdel !== undefined){ var lg = pLog(), dk = iso(new Date()); if (lg[dk]){ lg[dk].splice(+t.dataset.pdel, 1); save('protein', lg); renderProteinLog(); } return; }
     if (t.dataset.delphoto){ e.stopPropagation(); dbDel(t.dataset.delphoto).then(renderPhotoTab); return; }
     if (t.dataset.angle){ angle = t.dataset.angle; save('angle', angle); renderPhotoTab(); return; }
     if (t.dataset.del){ save('measure', load('measure', []).filter(function(m){ return m.d !== t.dataset.del; })); renderMeasure(); return; }
@@ -554,7 +623,13 @@
     if (t.dataset.photo){ var p = load('photos', {}); p[t.dataset.photo] = t.checked; save('photos', p); }
     if (t.id === 'startDate' && t.value){ startISO = t.value; save('start', startISO); browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id; renderAll(); }
   });
-  document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); });
+  document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); renderProteinLog(); });
+  document.getElementById('pAdd').addEventListener('click', function(){
+    var g = parseFloat(document.getElementById('pGrams').value), n = document.getElementById('pName').value.trim();
+    if (!g || g <= 0 || g > 300) return;
+    pAddEntry(n || 'Protein', Math.round(g));
+    document.getElementById('pGrams').value = ''; document.getElementById('pName').value = '';
+  });
   document.getElementById('mAdd').addEventListener('click', function(){
     var d = document.getElementById('mDate').value, v = parseFloat(document.getElementById('mVal').value);
     if (!d || !v) return;
