@@ -116,6 +116,31 @@
   .shop-item a{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
   .shop-item .x2{min-width:0;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
   nav.tabs button{font-size:11px}
+  .ticker{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+  .tk-wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+  .tk-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .tk-top button{font:inherit;font-weight:600;font-size:14px;background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 12px;cursor:pointer}
+  .tk-prog{font-size:13px;color:var(--muted);font-weight:600}
+  .tk-name{font-size:24px;line-height:1.15;margin:14px 0 2px;font-weight:700}
+  .tk-meta{font-size:14px;color:var(--muted);margin:0 0 4px}
+  .tk-dots{display:flex;gap:6px;margin:12px 0}
+  .tk-dots span{flex:1;height:8px;border-radius:99px;background:var(--line)}
+  .tk-dots span.on{background:var(--good)} .tk-dots span.cur{background:var(--accent)}
+  .tk-side{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+  .tk-count{width:100%;aspect-ratio:1.5;max-height:42vh;border:0;border-radius:24px;background:var(--card);border:1.5px solid var(--line);
+    color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;user-select:none}
+  .tk-count:active{transform:scale(.99)}
+  .tk-count b{font-size:88px;line-height:1;font-weight:750;letter-spacing:-.03em}
+  .tk-count small{font-size:14px;color:var(--muted);font-weight:600}
+  .tk-count.hit b{color:var(--good)}
+  .tk-row{display:flex;gap:10px;margin-top:12px}
+  .tk-row>button{flex:1;font:inherit;font-weight:650;font-size:16px;min-height:52px;border-radius:14px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+  .tk-row>button.go{background:var(--accent);border-color:var(--accent);color:#fff;flex:2}
+  .tk-rest{text-align:center;margin:26px 0 8px}
+  .tk-rest b{display:block;font-size:84px;line-height:1;font-weight:750;letter-spacing:-.03em}
+  .tk-last{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .tk-link{font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -309,6 +334,8 @@
   <button data-tab="progress"><span class="ic">▲</span>Progress</button>
 </nav>
 
+<div id="ticker" class="ticker hidden" role="dialog" aria-label="Workout tracker"></div>
+
 <script>
 (function(){
   // ---------- storage (safe) ----------
@@ -437,6 +464,12 @@
       html += '<div class="card rest-day"><div class="big">🛌</div><h2>Rest day</h2><p class="sub">Recovery is when your glutes grow. Hit your protein and sleep 7–9 hours.</p>'+
               '<p class="small">Next: Workout '+DAYPLAN[(dow+next)%7]+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
     } else {
+      tickerQueue = [];
+      ph[which].forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.'+which+'.'+i, sets: ex.sets + (ph.id===1 ? extraFor(w, which, i) : 0) }); });
+      if (which === 'B'){ CORE.forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.core.'+i, sets: ex.sets, core: true }); });
+        if (w >= 7) tickerQueue.push({ ex: CORE_PLUS, key: dkey+'.core.plus', sets: CORE_PLUS.sets, core: true }); }
+      html += '<button class="btn" data-start="1" style="font-size:18px;padding:16px;margin-top:14px">▶ Start workout '+which+'</button>' +
+              '<p class="small" style="text-align:center;margin:6px 0 0">Counts your reps and sets and times your rest, one exercise at a time.</p>';
       html += '<div class="card"><h2>Workout '+which+'</h2><p class="sub">'+DAYNAMES[dow]+' · tap each set when it\'s done</p>';
       ph[which].forEach(function(ex, i){ html += exHTML(ex, dkey+'.'+which+'.'+i, true, ph.id===1 ? extraFor(w, which, i) : 0); });
       html += '</div>';
@@ -449,6 +482,135 @@
     }
     el.innerHTML = html;
   }
+
+
+  // ---------- workout tracker (ticker) ----------
+  var tickerQueue = [], T = null, tTimer = null, wakeLock = null, audioCtx = null;
+  function nums(r){ var m = String(r).match(/\d+/g) || []; return { lo: +(m[0]||0), hi: +(m[1]||m[0]||0) }; }
+  function perSide(ex){ return /\/\s*(leg|side|hand)/.test(ex.reps); }
+  function timed(ex){ return /sec/.test(ex.reps); }
+  function sideWord(ex){ return /hand/.test(ex.reps) ? ['Left hand','Right hand'] : /side/.test(ex.reps) ? ['Left side','Right side'] : ['Left leg','Right leg']; }
+  function beep(){
+    try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+    try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25].forEach(function(t){ var o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.25, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.22); }); }catch(e){}
+  }
+  function keepAwake(on){
+    try{ if (on && navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; }).catch(function(){});
+         if (!on && wakeLock){ wakeLock.release(); wakeLock = null; } }catch(e){}
+  }
+  function firstOpenSet(item){ var done = load('sets.'+item.key, []); for (var i=0;i<item.sets;i++) if (done.indexOf(i) < 0) return i; return item.sets; }
+  function tickerStart(){
+    if (!tickerQueue.length) return;
+    var i = 0; while (i < tickerQueue.length && firstOpenSet(tickerQueue[i]) >= tickerQueue[i].sets) i++;
+    if (i >= tickerQueue.length) i = 0;
+    T = { i: i, set: Math.min(firstOpenSet(tickerQueue[i]), tickerQueue[i].sets - 1), side: 0, reps: 0, phase: 'work', rest: 0, hold: 0, holding: false, log: {} };
+    try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+    keepAwake(true);
+    document.getElementById('ticker').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+    renderTicker();
+  }
+  function tickerExit(){
+    clearInterval(tTimer); tTimer = null; T = null; keepAwake(false);
+    document.getElementById('ticker').classList.add('hidden'); document.body.style.overflow = '';
+    renderToday();
+  }
+  function cur(){ return tickerQueue[T.i]; }
+  function recordSet(){
+    var item = cur(), k = 'sets.'+item.key, done = load(k, []);
+    if (done.indexOf(T.set) < 0){ done.push(T.set); save(k, done); }
+    var lg = load('reps.'+item.key, {}); lg[T.set] = (T.log[T.set] || []).slice(); save('reps.'+item.key, lg);
+    var last = load('last', {}); last[item.ex.name] = { d: iso(today), r: Object.keys(lg).sort().map(function(s){ return lg[s]; }) }; save('last', last);
+  }
+  function startRest(sec){
+    T.phase = 'rest'; T.restEnd = Date.now() + sec*1000; T.rest = sec; clearInterval(tTimer);
+    tTimer = setInterval(function(){ if (!T) return; T.rest = Math.max(0, Math.round((T.restEnd - Date.now())/1000));
+      if (T.rest <= 0){ clearInterval(tTimer); tTimer = null; beep(); advance(); } else updateRest(); }, 500);
+    renderTicker();
+  }
+  function updateRest(){ var el = document.getElementById('tkRestNum'); if (el) el.textContent = Math.floor(T.rest/60) + ':' + String(T.rest%60).padStart(2,'0'); }
+  function advance(){
+    var item = cur();
+    T.phase = 'work'; T.reps = 0; T.hold = 0; T.holding = false; T.side = 0;
+    if (T.set + 1 < item.sets){ T.set++; }
+    else { T.i++; while (T.i < tickerQueue.length && firstOpenSet(tickerQueue[T.i]) >= tickerQueue[T.i].sets) T.i++;
+      if (T.i >= tickerQueue.length){ T.phase = 'done'; renderTicker(); return; }
+      T.set = firstOpenSet(cur()); T.log = {}; }
+    renderTicker();
+  }
+  function finishPart(){
+    var item = cur(), val = timed(item.ex) ? T.hold : T.reps;
+    clearInterval(tTimer); tTimer = null; T.holding = false;
+    (T.log[T.set] = T.log[T.set] || [])[T.side] = val;
+    if (perSide(item.ex) && T.side === 0){ T.side = 1; T.reps = 0; T.hold = 0; renderTicker(); return; }
+    recordSet();
+    var lastSetOfLast = (T.set + 1 >= item.sets) && (T.i === tickerQueue.length - 1);
+    if (lastSetOfLast){ T.phase = 'done'; renderTicker(); return; }
+    startRest(T.i === 0 ? 120 : (item.core ? 45 : 75));
+  }
+  function renderTicker(){
+    if (!T) return;
+    var el = document.getElementById('ticker'), total = tickerQueue.length, html = '<div class="tk-wrap">';
+    html += '<div class="tk-top"><button data-tk="exit">✕ Exit</button><span class="tk-prog">Exercise '+Math.min(T.i+1,total)+' of '+total+'</span>' +
+            '<button data-tk="skipex">Skip ›</button></div>';
+    if (T.phase === 'done'){
+      html += '<div class="tk-rest"><b style="font-size:56px">Done</b></div><h2 style="text-align:center;margin:0">Workout complete</h2>' +
+              '<p class="sub" style="text-align:center">Every set is saved. Get your protein in within the next couple of hours.</p>' +
+              '<div class="tk-row"><button class="go" data-tk="exit">Finish</button></div></div>';
+      el.innerHTML = html; return;
+    }
+    var item = cur(), ex = item.ex, n = nums(ex.reps), isT = timed(ex), ps = perSide(ex);
+    html += '<div class="tk-name">'+esc(ex.name)+'</div><p class="tk-meta">'+item.sets+' sets × '+esc(ex.reps)+' · '+esc(ex.note)+'</p>' +
+            '<a class="tk-link" href="'+ex.url+'" target="_blank" rel="noopener">How to do it ↗</a>';
+    var done = load('sets.'+item.key, []); html += '<div class="tk-dots">';
+    for (var i=0;i<item.sets;i++) html += '<span class="'+(done.indexOf(i)>-1 ? 'on' : (i===T.set && T.phase==='work' ? 'cur' : ''))+'"></span>';
+    html += '</div>';
+    if (T.phase === 'rest'){
+      var nx = (T.set + 1 < item.sets) ? ('Next: set '+(T.set+2)+' of '+esc(ex.name)) : (tickerQueue[T.i+1] ? 'Next: '+esc(tickerQueue[T.i+1].ex.name) : '');
+      html += '<div class="tk-rest"><span class="tk-prog">REST</span><b id="tkRestNum">'+Math.floor(T.rest/60)+':'+String(T.rest%60).padStart(2,'0')+'</b></div>' +
+              '<p class="sub" style="text-align:center">'+nx+'</p>' +
+              '<div class="tk-row"><button data-tk="rest-15">−15s</button><button data-tk="rest+15">+15s</button><button class="go" data-tk="skiprest">Skip rest</button></div>';
+    } else {
+      html += '<div style="text-align:center"><span class="tk-side">Set '+(T.set+1)+' of '+item.sets+(ps ? ' · '+sideWord(ex)[T.side] : '')+'</span></div>';
+      if (isT){
+        html += '<button class="tk-count'+(T.hold>=n.lo?' hit':'')+'" data-tk="hold"><b id="tkHold">'+T.hold+'s</b><small>'+(T.holding ? 'Holding… tap to pause' : 'Tap to start the hold')+' · target '+n.lo+'–'+n.hi+'s</small></button>' +
+                '<div class="tk-row"><button data-tk="holdreset">Reset</button><button class="go" data-tk="finish">'+(ps && T.side===0 ? 'Switch sides' : 'Finish set')+'</button></div>';
+      } else {
+        html += '<button class="tk-count'+(T.reps>=n.lo?' hit':'')+'" data-tk="plus"><b>'+T.reps+'</b><small>Tap for each rep · target '+n.lo+(n.hi>n.lo?'–'+n.hi:'+')+'</small></button>' +
+                '<div class="tk-row"><button data-tk="minus">−1</button><button class="go" data-tk="finish">'+(ps && T.side===0 ? 'Switch sides' : 'Finish set')+'</button></div>';
+      }
+      var last = load('last', {})[ex.name];
+      if (last && last.d !== iso(today) && last.r && last.r.length){
+        html += '<p class="tk-last">Last time: '+last.r.map(function(r){ return (r||[]).join(' / '); }).join(', ')+(isT?' sec':' reps')+'</p>';
+      }
+      html += '<div class="tk-row" style="margin-top:auto;padding-top:16px"><button data-tk="prev">‹ Previous</button><button data-tk="skipset">Skip set</button></div>';
+    }
+    el.innerHTML = html + '</div>';
+  }
+  document.getElementById('ticker').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tk]'); if (!b || !T) return; var a = b.dataset.tk;
+    if (a === 'exit') return tickerExit();
+    if (a === 'plus'){ T.reps++; try{ navigator.vibrate && navigator.vibrate(15); }catch(er){} return renderTicker(); }
+    if (a === 'minus'){ T.reps = Math.max(0, T.reps-1); return renderTicker(); }
+    if (a === 'finish') return finishPart();
+    if (a === 'hold'){
+      if (T.holding){ T.holding = false; clearInterval(tTimer); tTimer = null; return renderTicker(); }
+      T.holding = true; var tgt = nums(cur().ex.reps).lo;
+      tTimer = setInterval(function(){ if (!T) return; T.hold++; if (T.hold === tgt) beep(); var h = document.getElementById('tkHold'); if (h) h.textContent = T.hold + 's'; if (T.hold === tgt) renderTicker(); }, 1000);
+      return renderTicker();
+    }
+    if (a === 'holdreset'){ clearInterval(tTimer); tTimer = null; T.hold = 0; T.holding = false; return renderTicker(); }
+    if (a === 'rest+15'){ T.restEnd += 15000; T.rest += 15; return updateRest(); }
+    if (a === 'rest-15'){ T.restEnd = Math.max(Date.now()+1000, T.restEnd-15000); T.rest = Math.max(1, Math.round((T.restEnd-Date.now())/1000)); return updateRest(); }
+    if (a === 'skiprest'){ clearInterval(tTimer); tTimer = null; return advance(); }
+    if (a === 'skipset'){ clearInterval(tTimer); tTimer = null; return advance(); }
+    if (a === 'skipex'){ clearInterval(tTimer); tTimer = null; T.set = cur().sets - 1; return advance(); }
+    if (a === 'prev'){ clearInterval(tTimer); tTimer = null; T.phase = 'work'; T.reps = 0; T.hold = 0; T.holding = false; T.side = 0;
+      if (T.set > 0) T.set--; else if (T.i > 0){ T.i--; T.set = cur().sets - 1; T.log = {}; }
+      return renderTicker(); }
+  });
 
   // ---------- plan browse ----------
   var browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id;
@@ -699,6 +861,7 @@
       window.scrollTo(0,0); return;
     }
     if (t.dataset.ph){ browsePhase = t.dataset.ph==='core' ? 'core' : +t.dataset.ph; renderBrowse(); return; }
+    if (t.dataset.start){ tickerStart(); return; }
     if (t.dataset.shopdel){ var ss = shopState(); ss.custom = ss.custom.filter(function(c){ return c.id !== t.dataset.shopdel; }); delete ss.got[t.dataset.shopdel]; save('shop', ss); renderShop(); return; }
     if (t.dataset.food !== undefined){ var f = FOODS[+t.dataset.food]; pAddEntry(f[0], f[2]); return; }
     if (t.dataset.pdel !== undefined){ var lg = pLog(), dk = iso(new Date()); if (lg[dk]){ lg[dk].splice(+t.dataset.pdel, 1); save('protein', lg); renderProteinLog(); } return; }
