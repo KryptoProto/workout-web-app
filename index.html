@@ -107,6 +107,15 @@
   .htrack>div{height:100%;border-radius:99px;background:var(--accent)}
   .htrack>div.hit{background:var(--good)}
   .hrow b{text-align:right}
+  .shop-sec{margin:18px 0 4px;font-size:13px;font-weight:700;color:var(--muted);text-transform:none}
+  .shop-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .shop-item input{width:22px;height:22px;accent-color:var(--good);flex:none}
+  .shop-item label{flex:1;min-width:0;cursor:pointer}
+  .shop-item label b{font-weight:600}
+  .shop-item.got label{color:var(--muted);text-decoration:line-through}
+  .shop-item a{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+  .shop-item .x2{min-width:0;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+  nav.tabs button{font-size:11px}
 </style>
 </head>
 <body>
@@ -254,6 +263,25 @@
     </div>
   </section>
 
+  <!-- SHOPPING -->
+  <section id="tab-shop" class="hidden">
+    <div class="card">
+      <h2>Walmart shopping list</h2>
+      <p class="sub">One week of food for about 120 g of protein a day. Tap an item to check it off; tap "Walmart" to find it in the app or online.</p>
+      <p class="big-num" id="shopCount" style="font-size:24px"></p>
+      <div class="progress"><div id="shopBar" style="width:0%"></div></div>
+      <div id="shopList"></div>
+    </div>
+    <div class="card">
+      <h2>Add an item</h2>
+      <div class="row">
+        <div><label class="field" for="shopNew">Item</label><input type="text" id="shopNew" placeholder="e.g. Hot sauce" autocomplete="off"></div>
+      </div>
+      <button class="btn" id="shopAdd">Add to list</button>
+      <button class="btn ghost" id="shopReset">Uncheck everything for a new week</button>
+    </div>
+  </section>
+
   <!-- PHOTOS -->
   <section id="tab-photos" class="hidden">
     <div class="card">
@@ -276,6 +304,7 @@
   <button data-tab="today" class="on"><span class="ic">●</span>Today</button>
   <button data-tab="plan"><span class="ic">▤</span>Plan</button>
   <button data-tab="food"><span class="ic">◐</span>Protein</button>
+  <button data-tab="shop"><span class="ic">▦</span>Shopping</button>
   <button data-tab="photos"><span class="ic">◧</span>Photos</button>
   <button data-tab="progress"><span class="ic">▲</span>Progress</button>
 </nav>
@@ -484,6 +513,63 @@
     document.getElementById('pHistory').innerHTML = days ? rows + (target ? '<p class="small">Green means you hit your '+target+' g goal.</p>' : '') : '<p class="small">Nothing logged yet.</p>';
   }
 
+  // ---------- shopping list (Walmart, one week) ----------
+  var SHOP = [
+    ['Meat & seafood', [
+      ['chicken','Boneless skinless chicken breast','3 lb','boneless skinless chicken breast family pack'],
+      ['turkey','93% lean ground turkey','2 lb','93% lean ground turkey'],
+      ['tuna','Chunk light tuna in water','2 cans','chunk light tuna in water'] ]],
+    ['Dairy & eggs', [
+      ['eggs','Large eggs','18 count','great value large eggs 18 count'],
+      ['yogurt','Plain nonfat Greek yogurt','2 × 32 oz tubs','great value plain nonfat greek yogurt 32 oz'],
+      ['cottage','Low-fat cottage cheese','16 oz','low fat cottage cheese 16 oz'],
+      ['cheese','Shredded cheese','8 oz bag','great value shredded cheese 8 oz'] ]],
+    ['Produce', [
+      ['bananas','Bananas','7','bananas'],
+      ['peppers','Bell peppers','4','bell peppers'],
+      ['onions','Yellow onions','2','yellow onions'],
+      ['broccoli','Broccoli','2 heads','broccoli crowns'],
+      ['zucchini','Zucchini','2','zucchini'],
+      ['spinach','Baby spinach','1 bag','baby spinach'],
+      ['potatoes','Russet potatoes','3 lb bag','russet potatoes 3 lb'] ]],
+    ['Frozen', [
+      ['berries','Frozen mixed berries','1 bag','great value frozen mixed berries'] ]],
+    ['Pantry', [
+      ['rice','Long grain white rice','2 lb bag','great value long grain white rice 2 lb'],
+      ['beans','Black beans','2 cans','great value black beans can'],
+      ['granola','Granola','1 bag','granola'],
+      ['tortillas','Whole-wheat tortillas','1 pack','whole wheat tortillas'],
+      ['salsa','Salsa','1 jar','salsa'],
+      ['taco','Taco seasoning','2 packets','taco seasoning'],
+      ['honey','Honey','1 bottle','honey'],
+      ['almonds','Almonds','1 bag','whole almonds'] ]],
+    ['Supplements', [
+      ['powder','Protein powder','1 tub (lasts several weeks)','whey protein powder'] ]]
+  ];
+  function shopState(){ var s = load('shop', {}); if (!s || typeof s !== 'object') s = {}; s.got = s.got || {}; s.custom = s.custom || []; return s; }
+  function wm(q){ return 'https://www.walmart.com/search?q=' + encodeURIComponent(q); }
+  function shopRow(id, name, qty, q, st, custom){
+    var got = !!st.got[id];
+    return '<div class="shop-item'+(got?' got':'')+'"><input type="checkbox" id="si-'+id+'" data-shop="'+id+'"'+(got?' checked':'')+'>' +
+      '<label for="si-'+id+'"><b>'+esc(name)+'</b>'+(qty?' <span class="small">· '+esc(qty)+'</span>':'')+'</label>' +
+      '<a href="'+wm(q)+'" target="_blank" rel="noopener">Walmart ↗</a>' +
+      (custom ? '<button class="x2" data-shopdel="'+id+'" aria-label="Remove item">×</button>' : '') + '</div>';
+  }
+  function renderShop(){
+    var st = shopState(), html = '', total = 0, done = 0;
+    SHOP.forEach(function(sec){
+      html += '<div class="shop-sec">'+esc(sec[0])+'</div>';
+      sec[1].forEach(function(it){ total++; if (st.got[it[0]]) done++; html += shopRow(it[0], it[1], it[2], it[3], st, false); });
+    });
+    if (st.custom.length){
+      html += '<div class="shop-sec">Added by you</div>';
+      st.custom.forEach(function(c){ total++; if (st.got[c.id]) done++; html += shopRow(c.id, c.name, '', c.name, st, true); });
+    }
+    document.getElementById('shopList').innerHTML = html;
+    document.getElementById('shopCount').textContent = done + ' of ' + total + ' in the cart';
+    document.getElementById('shopBar').style.width = (total ? done / total * 100 : 0) + '%';
+  }
+
   // ---------- progress ----------
   function renderGear(){
     var got = load('gear', {});
@@ -595,7 +681,7 @@
       '<figure>'+(a===b ? '<div class="slot">Add a later photo</div>' : slotHTML('w'+b+'-'+angle, 'Week '+b, false))+'<figcaption>'+(a===b?'Later':'Week '+b)+'</figcaption></figure>';
   }
 
-  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); renderProteinLog(); }
+  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); renderProteinLog(); renderShop(); }
 
   // ---------- events ----------
   document.addEventListener('click', function(e){
@@ -609,10 +695,11 @@
     }
     if (t.dataset.tab){
       document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b===t); });
-      ['today','plan','food','photos','progress'].forEach(function(id){ document.getElementById('tab-'+id).classList.toggle('hidden', id!==t.dataset.tab); });
+      ['today','plan','food','shop','photos','progress'].forEach(function(id){ document.getElementById('tab-'+id).classList.toggle('hidden', id!==t.dataset.tab); });
       window.scrollTo(0,0); return;
     }
     if (t.dataset.ph){ browsePhase = t.dataset.ph==='core' ? 'core' : +t.dataset.ph; renderBrowse(); return; }
+    if (t.dataset.shopdel){ var ss = shopState(); ss.custom = ss.custom.filter(function(c){ return c.id !== t.dataset.shopdel; }); delete ss.got[t.dataset.shopdel]; save('shop', ss); renderShop(); return; }
     if (t.dataset.food !== undefined){ var f = FOODS[+t.dataset.food]; pAddEntry(f[0], f[2]); return; }
     if (t.dataset.pdel !== undefined){ var lg = pLog(), dk = iso(new Date()); if (lg[dk]){ lg[dk].splice(+t.dataset.pdel, 1); save('protein', lg); renderProteinLog(); } return; }
     if (t.dataset.delphoto){ e.stopPropagation(); dbDel(t.dataset.delphoto).then(renderPhotoTab); return; }
@@ -621,11 +708,20 @@
   });
   document.addEventListener('change', function(e){
     var t = e.target;
+    if (t.dataset.shop){ var sh = shopState(); if (t.checked) sh.got[t.dataset.shop] = true; else delete sh.got[t.dataset.shop]; save('shop', sh); renderShop(); }
     if (t.dataset.gear){ var g = load('gear', {}); g[t.dataset.gear] = t.checked; save('gear', g); }
     if (t.dataset.photo){ var p = load('photos', {}); p[t.dataset.photo] = t.checked; save('photos', p); }
     if (t.id === 'startDate' && t.value){ startISO = t.value; save('start', startISO); browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id; renderAll(); }
   });
   document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); renderProteinLog(); });
+  document.getElementById('shopAdd').addEventListener('click', function(){
+    var n = document.getElementById('shopNew').value.trim(); if (!n) return;
+    var st = shopState(); st.custom.push({ id: 'c' + Date.now(), name: n }); save('shop', st);
+    document.getElementById('shopNew').value = ''; renderShop();
+  });
+  document.getElementById('shopReset').addEventListener('click', function(){
+    var st = shopState(); st.got = {}; save('shop', st); renderShop();
+  });
   document.getElementById('pAdd').addEventListener('click', function(){
     var g = parseFloat(document.getElementById('pGrams').value), n = document.getElementById('pName').value.trim();
     if (!g || g <= 0 || g > 300) return;
