@@ -358,7 +358,9 @@
   function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function fmt(d){ return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
   function addDays(d,n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
-  var startISO = load('start','2026-12-20');
+  var START_DEFAULT = '2026-12-21';
+  function getStart(){ var v = load('start', START_DEFAULT); if (v === '2026-12-18' || v === '2026-12-20'){ v = START_DEFAULT; saveLocal('start', v); } return v; }
+  var startISO = getStart();
   var today = new Date(); today.setHours(0,0,0,0);
 
   function weekOf(date){ var s = parseDate(startISO); return Math.floor((date - s)/864e5/7) + 1; }
@@ -706,7 +708,7 @@
         });
         return Promise.all(jobs);
       }).then(function(){
-        startISO = load('start', '2026-12-20'); document.getElementById('startDate').value = startISO;
+        var before = load('start', START_DEFAULT); startISO = getStart(); if (before !== startISO) window.__sync.changed(); document.getElementById('startDate').value = startISO;
         document.getElementById('goalWt').value = load('goalWt', ''); angle = load('angle', 'front');
         renderAll(); renderProtein();
         status('Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
