@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>12-Week Glute Plan</title>
+<title>6-Month Fitness Plan</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workout">
@@ -168,7 +168,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>12-Week Glute Plan</h1>
+    <h1>6-Month Fitness Plan</h1>
     <p id="dateLine"></p>
     <div class="progress"><div id="bar"></div></div>
     <div class="meta"><span id="weekLabel"></span><span id="endLabel"></span></div>
@@ -181,14 +181,23 @@
   <section id="tab-plan" class="hidden">
     <div class="card">
       <h2>Weekly schedule</h2>
+      <h3>Weeks 1–13: glutes for LVFC</h3>
       <table>
         <tr><th>Day</th><th>Workout</th></tr>
-        <tr><td>Monday</td><td>Workout A</td></tr>
-        <tr><td>Tuesday</td><td>Workout B + Core</td></tr>
-        <tr><td>Wednesday</td><td>Rest</td></tr>
-        <tr><td>Thursday</td><td>Workout A</td></tr>
-        <tr><td>Friday</td><td>Workout B + Core</td></tr>
-        <tr><td>Weekend</td><td>Rest</td></tr>
+        <tr><td>Mon, Thu</td><td>Workout A</td></tr>
+        <tr><td>Tue, Fri</td><td>Workout B + Core</td></tr>
+        <tr><td>Wed, weekend</td><td>Rest</td></tr>
+      </table>
+      <h3>Week 14: LVFC</h3>
+      <p class="sub">Two light workouts Monday and Tuesday, then rest.</p>
+      <h3>Weeks 15–26: health and activity</h3>
+      <table>
+        <tr><th>Day</th><th>Workout</th></tr>
+        <tr><td>Monday</td><td>Lower body A</td></tr>
+        <tr><td>Tue, Fri</td><td>Upper body</td></tr>
+        <tr><td>Wed, Sat</td><td>Cardio, 20–40 min</td></tr>
+        <tr><td>Thursday</td><td>Lower body B</td></tr>
+        <tr><td>Sunday</td><td>Rest</td></tr>
       </table>
     </div>
     <div class="card">
@@ -232,8 +241,8 @@
     </div>
     <div class="card">
       <h2>Daily calories</h2>
-      <p class="big-num">1,750–1,800</p>
-      <p class="sub">For reaching 130 lb by mid-March, about half a pound a week. Losing more than 1 lb a week? Eat 150 more a day. Don't go below 1,600.</p>
+      <p class="big-num" id="calNum">1,750–1,800</p>
+      <p class="sub" id="calNote">For reaching 130 lb by mid-March, about half a pound a week. Losing more than 1 lb a week? Eat 150 more a day. Don't go below 1,600.</p>
     </div>
     <div class="card">
       <h2>Protein log</h2>
@@ -430,8 +439,46 @@
   // LVFC week: same moves as phase 3, two light sets
   function light(x){ var c = {}; for (var k in x) c[k] = x[k]; c.sets = 2; c.note = 'Light: stop well short of failure'; return c; }
   PHASES.push({ id:4, name:'LVFC week · Light', weeks:[14,14], A:PHASES[2].A.map(light), B:PHASES[2].B.map(light) });
-  var TOTAL = 14;
-  function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : DAYPLAN; }
+  // ---- After LVFC (weeks 15-26): glutes twice a week, upper body, cardio ----
+  function C(min, note){ var e = E('Cardio: walk, bike, swim or dance','30 minute cardio workout at home','Heart, lungs, energy and mood: pick anything you enjoy',1,min,note); e.cardio = true; return e; }
+  var HEALTH = {
+    A:[ E('Dumbbell hip thrust','dumbbell hip thrust at home','Glute max: keeps and builds your glute size',4,'8–12','Dumbbell on hips, on a towel'),
+        E('Dumbbell Romanian deadlift','dumbbell romanian deadlift form','Lower glutes, hamstrings, back: strength and posture',3,'8–12','Push hips back, flat back'),
+        E('Goblet squat','goblet squat form','Quads, glutes, core: everyday leg strength',3,'10–12','Sit deep, knees out'),
+        E('Banded seated abduction','banded seated hip abduction','Side glutes: round shape and stable hips',3,'20–25','Lean forward slightly') ],
+    U:[ E('Push-up','push up proper form beginner','Chest, shoulders, triceps, core: upper-body strength',3,'6–12','Hands on the couch if floor is too hard'),
+        E('One-arm dumbbell row','one arm dumbbell row form','Back and biceps: better posture',3,'8–12 / arm','Hand on the couch, pull elbow to your hip'),
+        E('Dumbbell shoulder press','one arm dumbbell shoulder press form','Shoulders and triceps: balances your shape',3,'8–12 / arm','Go lighter than for rows, ribs down'),
+        E('Band pull-apart','band pull apart form','Upper back and rear shoulders: undoes slouching',3,'15–20','Light long band, squeeze shoulder blades'),
+        E('Dumbbell curl','dumbbell curl form','Biceps: arm strength and tone',2,'10–12 / arm','No swinging') ],
+    B:[ E('B-stance hip thrust','b stance hip thrust','Glute max: near single-leg load, more stable',3,'8–12 / leg','Most weight on the back leg'),
+        E('Dumbbell reverse lunge','dumbbell reverse lunge glutes','Glutes, quads, balance',3,'10 / leg','Lean forward slightly'),
+        E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15 / leg','Pause at full extension'),
+        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'30–40 steps / hand','Stand tall, don\'t lean') ]
+  };
+  var HARDER = {
+    A:[ E('Paused dumbbell hip thrust','paused hip thrust dumbbell','Glute max: more tension without more weight',4,'8–10','3-sec pause, band around knees'),
+        E('Single-leg dumbbell RDL','single leg dumbbell romanian deadlift','Lower glutes, hamstrings, balance',3,'8–10 / leg','Slow on the way down'),
+        E('1½-rep goblet squat','one and a half rep goblet squat','Quads, glutes, core: longer time under tension',3,'8–10','Down, halfway up, down, all the way up = 1 rep'),
+        E('Banded side walk','banded lateral side walk form','Side glutes: shape and hip stability',3,'15 steps each way','Stay low, toes forward') ],
+    U:[ E('Slow push-up','slow tempo push up','Chest, shoulders, triceps, core: harder without weights',4,'6–12','3 seconds down; floor if you can'),
+        E('Paused one-arm row','paused one arm dumbbell row','Back and biceps: thicker, stronger back',4,'8–10 / arm','Hold 1 second at the top'),
+        E('Dumbbell shoulder press','one arm dumbbell shoulder press form','Shoulders and triceps',3,'8–10 / arm','Add weight when 10 is easy'),
+        E('Band pull-apart','band pull apart form','Upper back and rear shoulders: posture',3,'20–25','Heavier band than before'),
+        E('Dumbbell curl','dumbbell curl form','Biceps',3,'8–12 / arm','Lower for 3 seconds') ],
+    B:[ E('Single-leg hip thrust','single leg hip thrust dumbbell','Glute max: heaviest work for each side',4,'8–12 / leg','Dumbbell on working hip, full lockout'),
+        E('Dumbbell split squat','dumbbell split squat glutes','Glutes, quads, inner thighs: deep stretch',3,'8–12 / leg','Weight at chest or by your side'),
+        E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15–20 / leg','Pause at full extension'),
+        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'40 steps / hand','Go heavier than before') ]
+  };
+  function lightSet(d){ return { A:d.A.map(light), U:d.U.map(light), B:d.B.map(light) }; }
+  function addPhase(id, name, a, b, d, cardio){ PHASES.push({ id:id, name:name, weeks:[a,b], A:d.A, U:d.U, B:d.B, C:[cardio] }); }
+  addPhase(5, 'Reset week', 15, 15, lightSet(HEALTH), C('20 min', 'Easy pace: you can chat the whole time'));
+  addPhase(6, 'Phase 4 · Full body + cardio', 16, 20, HEALTH, C('30 min', 'You can talk, but not sing'));
+  addPhase(7, 'Phase 5 · Stronger + fitter', 21, 26, HARDER, C('40 min', 'Try 6 faster 1-minute bursts in the middle'));
+  var TOTAL = 26;
+  function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : w > 14 ? {1:'A', 2:'U', 3:'C', 4:'B', 5:'U', 6:'C'} : DAYPLAN; }
+  function dayName(k, w){ return w <= 14 ? 'Workout ' + k : {A:'Lower body A', B:'Lower body B', U:'Upper body', C:'Cardio'}[k]; }
   var CORE = [
     E('Dead bug','dead bug exercise form','Deep abs: firmer, flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
     E('Reverse crunch','reverse crunch form','Lower abs: lower belly strength',3,'12–15','Curl hips up, no swinging'),
@@ -454,7 +501,19 @@
     11:'Last set of every exercise to failure, clean form only.',
     12:'Beat your week 11 numbers on every main lift.',
     13:'Last hard week before LVFC. Take your final photos and measurements at the end of it.',
-    14:'LVFC week: two light sessions, then rest so you\'re not sore. Check your con dates.'
+    14:'LVFC week: two light sessions, then rest so you\'re not sore. Check your con dates.',
+    15:'Reset week. Everything is light, so ease back in after LVFC and catch up on sleep.',
+    16:'Upper body and cardio join the plan. Start with easy weights and learn the new moves.',
+    17:'Add a rep or two wherever last week felt easy.',
+    18:'Add weight on your hip thrusts and rows.',
+    19:'Aim for 150 minutes of movement this week, counting walks.',
+    20:'Push for your best numbers of this phase.',
+    21:'New, harder versions. Go a little lighter this week and get the form right.',
+    22:'Try the faster bursts in your cardio.',
+    23:'Beat last week on at least two exercises.',
+    24:'Keep adding weight or reps. Protect your sleep.',
+    25:'Hardest week. Last set of each exercise close to failure.',
+    26:'Final week. Take photos and measurements, then compare them with week 1.'
   };
   var GEAR = [
     ['band','Fabric hip circle band (medium or heavy)','about $15–25'],
@@ -484,9 +543,9 @@
   function exHTML(ex, key, interactive, extraSets){
     var n = ex.sets + (extraSets||0), done = interactive ? load('sets.'+key, []) : [];
     var btns = '';
-    if (interactive){ for (var i=0;i<n;i++){ btns += '<button class="set'+(done.indexOf(i)>-1?' done':'')+'" data-key="'+key+'" data-i="'+i+'">Set '+(i+1)+'</button>'; } }
+    if (interactive){ for (var i=0;i<n;i++){ btns += '<button class="set'+(done.indexOf(i)>-1?' done':'')+'" data-key="'+key+'" data-i="'+i+'">'+(ex.cardio ? 'Done' : 'Set '+(i+1))+'</button>'; } }
     return '<div class="ex"><div class="ex-head"><a class="ex-name" href="'+ex.url+'" target="_blank" rel="noopener">'+esc(ex.name)+' ↗</a>'+
-      '<span class="ex-dose">'+n+' × '+esc(ex.reps)+'</span></div>'+
+      '<span class="ex-dose">'+(ex.cardio ? '' : n+' × ')+esc(ex.reps)+'</span></div>'+
       '<div class="ex-musc">'+esc(ex.musc)+'</div><p class="ex-note">'+esc(ex.note)+'</p>'+
       (interactive ? '<div class="sets">'+btns+'</div>' : '')+'</div>';
   }
@@ -498,6 +557,8 @@
 
   // ---------- header ----------
   function renderHeader(){
+    if (weekOf(today) > 14){ document.getElementById('calNum').textContent = 'About 2,000';
+      document.getElementById('calNote').textContent = 'To hold around 130 lb and fuel your training. Still above 130? Stay near 1,800 until you get there. If your weight drifts up or down for 2 weeks, adjust by 100–150.'; }
     var s = parseDate(startISO), end = addDays(s, TOTAL*7-1), w = weekOf(today);
     var pct = Math.max(0, Math.min(100, ((today - s)/864e5 + 1) / (TOTAL*7) * 100));
     document.getElementById('dateLine').textContent = fmt(today);
@@ -516,23 +577,23 @@
     html += '<div class="card"><span class="pill">'+esc(ph.name)+'</span><span class="pill good">Week '+w+'</span>'+
             '<h3 style="margin-top:12px">This week</h3><p class="sub" style="margin:0">'+esc(WEEK_TIPS[w])+'</p></div>';
     var plan = planFor(w), which = plan[dow], dkey = iso(today);
-    if (!which && w === TOTAL){
+    if (!which && w === 14){
       html += '<div class="card rest-day"><div class="big">🎉</div><h2>LVFC time</h2><p class="sub">The work is done. For a pump before photos or going out: 2–3 sets of banded glute bridges and frog pumps.</p></div>';
     } else if (!which){
       var next = 1; while(!plan[(dow+next)%7]) next++;
-      html += '<div class="card rest-day"><div class="big">🛌</div><h2>Rest day</h2><p class="sub">Recovery is when your glutes grow. Hit your protein and sleep 7–9 hours.</p>'+
-              '<p class="small">Next: Workout '+plan[(dow+next)%7]+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
+      html += '<div class="card rest-day"><div class="big">🛌</div><h2>Rest day</h2><p class="sub">Recovery is when your muscles grow. Hit your protein and sleep 7–9 hours.</p>'+
+              '<p class="small">Next: '+dayName(plan[(dow+next)%7], w)+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
     } else {
       tickerQueue = [];
       ph[which].forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.'+which+'.'+i, sets: ex.sets + (ph.id===1 ? extraFor(w, which, i) : 0) }); });
-      if (which === 'B' && w < TOTAL){ CORE.forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.core.'+i, sets: ex.sets, core: true }); });
+      if (which === 'B' && w < 14){ CORE.forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.core.'+i, sets: ex.sets, core: true }); });
         if (w >= 4) tickerQueue.push({ ex: CORE_PLUS, key: dkey+'.core.plus', sets: CORE_PLUS.sets, core: true }); }
-      html += '<button class="btn" data-start="1" style="font-size:18px;padding:16px;margin-top:14px">▶ Start workout '+which+'</button>' +
+      if (which !== 'C') html += '<button class="btn" data-start="1" style="font-size:18px;padding:16px;margin-top:14px">▶ Start '+dayName(which, w).replace('Workout','workout')+'</button>' +
               '<p class="small" style="text-align:center;margin:6px 0 0">Counts your reps and sets and times your rest, one exercise at a time.</p>';
-      html += '<div class="card"><h2>Workout '+which+'</h2><p class="sub">'+DAYNAMES[dow]+' · tap each set when it\'s done</p>';
+      html += '<div class="card"><h2>'+dayName(which, w)+'</h2><p class="sub">'+DAYNAMES[dow]+' · '+(which === 'C' ? 'tap Done when you finish' : 'tap each set when it\'s done')+'</p>';
       ph[which].forEach(function(ex, i){ html += exHTML(ex, dkey+'.'+which+'.'+i, true, ph.id===1 ? extraFor(w, which, i) : 0); });
       html += '</div>';
-      if (which === 'B' && w < TOTAL){
+      if (which === 'B' && w < 14){
         html += '<div class="card"><h2>Core</h2><p class="sub">Right after Workout B</p>';
         CORE.forEach(function(ex, i){ html += exHTML(ex, dkey+'.core.'+i, true); });
         if (w >= 4) html += exHTML(CORE_PLUS, dkey+'.core.plus', true);
@@ -546,9 +607,9 @@
   // ---------- workout tracker (ticker) ----------
   var tickerQueue = [], T = null, tTimer = null, wakeLock = null, audioCtx = null;
   function nums(r){ var m = String(r).match(/\d+/g) || []; return { lo: +(m[0]||0), hi: +(m[1]||m[0]||0) }; }
-  function perSide(ex){ return /\/\s*(leg|side|hand)/.test(ex.reps); }
+  function perSide(ex){ return /\/\s*(leg|side|hand|arm)/.test(ex.reps); }
   function timed(ex){ return /sec/.test(ex.reps); }
-  function sideWord(ex){ return /hand/.test(ex.reps) ? ['Left hand','Right hand'] : /side/.test(ex.reps) ? ['Left side','Right side'] : ['Left leg','Right leg']; }
+  function sideWord(ex){ return /arm/.test(ex.reps) ? ['Left arm','Right arm'] : /hand/.test(ex.reps) ? ['Left hand','Right hand'] : /side/.test(ex.reps) ? ['Left side','Right side'] : ['Left leg','Right leg']; }
   function beep(){
     try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
     try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -679,12 +740,11 @@
       '<button data-ph="core" class="'+(browsePhase==='core'?'on':'')+'">Core</button>';
     var html = '';
     if (browsePhase === 'core'){
-      html += '<h3>Core · after each Workout B</h3>'; CORE.forEach(function(ex){ html += exHTML(ex,'',false); });
+      html += '<h3>Core · after each Workout B, weeks 1–13</h3>'; CORE.forEach(function(ex){ html += exHTML(ex,'',false); });
       html += '<h3>Add from week 4</h3>' + exHTML(CORE_PLUS,'',false);
     } else {
       var p = PHASES[browsePhase-1];
-      html += '<h3>Workout A</h3>'; p.A.forEach(function(ex){ html += exHTML(ex,'',false); });
-      html += '<h3>Workout B</h3>'; p.B.forEach(function(ex){ html += exHTML(ex,'',false); });
+      ['A','U','B','C'].forEach(function(k){ if (p[k]){ html += '<h3>'+dayName(k, p.weeks[0])+'</h3>'; p[k].forEach(function(ex){ html += exHTML(ex,'',false); }); } });
       if (p.id===1) html += '<p class="small">Week 3: add 1 set to the first two exercises of each workout.</p>';
     }
     document.getElementById('browse').innerHTML = html;
@@ -927,7 +987,7 @@
 
   // ---------- photos (IndexedDB, falls back to memory) ----------
   var photoMem = {}, photos = {}, dbp = null, angle = load('angle','front'), pending = null;
-  var ANGLES = ['front','side','back'], PWEEKS = [1,3,5,7,9,11,13];
+  var ANGLES = ['front','side','back'], PWEEKS = [1,3,5,7,9,11,13,17,21,26];
   function openDB(){
     if (dbp) return dbp;
     dbp = new Promise(function(res, rej){
@@ -965,7 +1025,7 @@
   function renderPhotoTab(){
     var s = parseDate(startISO), cur = weekOf(today);
     document.getElementById('photoWeeks').innerHTML = PWEEKS.map(function(w){
-      var d = addDays(s, (w-1)*7 + (w===13?6:0));
+      var d = addDays(s, (w-1)*7 + (w===13||w===26?6:0));
       return '<div class="wk-head"><h3>Week '+w+(w===cur || (w===cur-1 && w%2) ? ' · now' : '')+'</h3><span class="small">'+fmt(d)+'</span></div>' +
         '<div class="slots">' + ANGLES.map(function(a){ return slotHTML('w'+w+'-'+a, a.charAt(0).toUpperCase()+a.slice(1), true); }).join('') + '</div>';
     }).join('');
