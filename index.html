@@ -190,13 +190,14 @@
       </table>
       <h3>Week 14: LVFC</h3>
       <p class="sub">Two light workouts Monday and Tuesday, then rest.</p>
-      <h3>Weeks 15–26: health and activity</h3>
+      <h3>Weeks 15–26: lower body, core and health</h3>
       <table>
         <tr><th>Day</th><th>Workout</th></tr>
-        <tr><td>Monday</td><td>Lower body A</td></tr>
-        <tr><td>Tue, Fri</td><td>Chest, back + arms</td></tr>
+        <tr><td>Monday</td><td>Lower body A + core</td></tr>
+        <tr><td>Tuesday</td><td>Chest, back + arms</td></tr>
         <tr><td>Wed, Sat</td><td>Cardio, 20–40 min</td></tr>
-        <tr><td>Thursday</td><td>Lower body B</td></tr>
+        <tr><td>Thursday</td><td>Lower body B + core</td></tr>
+        <tr><td>Friday</td><td>Core + glutes</td></tr>
         <tr><td>Sunday</td><td>Rest</td></tr>
       </table>
     </div>
@@ -445,7 +446,9 @@
     A:[ E('Dumbbell hip thrust','dumbbell hip thrust at home','Glute max: keeps and builds your glute size',4,'8–12','Dumbbell on hips, on a towel'),
         E('Dumbbell Romanian deadlift','dumbbell romanian deadlift form','Lower glutes, hamstrings, back: strength and posture',3,'8–12','Push hips back, flat back'),
         E('Goblet squat','goblet squat form','Quads, glutes, core: everyday leg strength',3,'10–12','Sit deep, knees out'),
-        E('Banded seated abduction','banded seated hip abduction','Side glutes: round shape and stable hips',3,'20–25','Lean forward slightly') ],
+        E('Banded seated abduction','banded seated hip abduction','Side glutes: round shape and stable hips',3,'20–25','Lean forward slightly'),
+        E('Dead bug','dead bug exercise form','Deep abs: flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
+        E('Plank','plank proper form','Whole core: strength that protects your back',3,'40–60 sec','Squeeze glutes, ribs down') ],
     U:[ E('Push-up','push up proper form beginner','Chest, triceps, shoulders, core',3,'6–12','Hands on the couch if the floor is too hard'),
         E('Dumbbell floor press','one arm dumbbell floor press form','Chest and triceps: chest size without a bench',3,'8–12 / arm','Lie on the floor, lower until your elbow touches'),
         E('One-arm dumbbell row','one arm dumbbell row form','Back and biceps: balances your chest work',3,'8–12 / arm','Hand on the couch, pull elbow to your hip'),
@@ -455,13 +458,22 @@
     B:[ E('B-stance hip thrust','b stance hip thrust','Glute max: near single-leg load, more stable',3,'8–12 / leg','Most weight on the back leg'),
         E('Dumbbell reverse lunge','dumbbell reverse lunge glutes','Glutes, quads, balance',3,'10 / leg','Lean forward slightly'),
         E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15 / leg','Pause at full extension'),
-        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'30–40 steps / hand','Stand tall, don\'t lean') ]
+        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'30–40 steps / hand','Stand tall, don\'t lean'),
+        E('Side plank','side plank form','Obliques and side glutes: firm waist',3,'30–45 sec / side','Hips high, straight line') ],
+    D:[ E('Single-leg glute bridge','single leg glute bridge form','Glute max, hamstrings: evens out both sides',3,'12–15 / leg','Add the dumbbell when 15 is easy'),
+        E('Banded side walk','banded lateral side walk form','Side glutes: round shape, stable hips',3,'15 steps each way','Stay low, toes forward'),
+        E('Reverse crunch','reverse crunch form','Lower abs',3,'12–15','Curl your hips up, no swinging'),
+        E('Banded Pallof press','pallof press resistance band form','Deep core and obliques: resists twisting',3,'10–12 / side','Band on a sturdy anchor, press straight out'),
+        E('Hollow body hold','hollow body hold beginner','Front of the core: abs and control',3,'20–30 sec','Bend your knees if your back lifts'),
+        E('Bird dog','bird dog exercise form','Lower back, glutes, deep abs',2,'10 / side','Slow, hips level') ]
   };
   var HARDER = {
     A:[ E('Paused dumbbell hip thrust','paused hip thrust dumbbell','Glute max: more tension without more weight',4,'8–10','3-sec pause, band around knees'),
         E('Single-leg dumbbell RDL','single leg dumbbell romanian deadlift','Lower glutes, hamstrings, balance',3,'8–10 / leg','Slow on the way down'),
         E('1½-rep goblet squat','one and a half rep goblet squat','Quads, glutes, core: longer time under tension',3,'8–10','Down, halfway up, down, all the way up = 1 rep'),
-        E('Banded side walk','banded lateral side walk form','Side glutes: shape and hip stability',3,'15 steps each way','Stay low, toes forward') ],
+        E('Banded side walk','banded lateral side walk form','Side glutes: shape and hip stability',3,'15 steps each way','Stay low, toes forward'),
+        E('Weighted dead bug','weighted dead bug dumbbell','Deep abs: harder with weight',3,'8–10 / side','Hold a light weight over your chest'),
+        E('Plank shoulder taps','plank shoulder taps form','Whole core: stops your hips twisting',3,'10–12 / side','Feet wide, hips still') ],
     U:[ E('Dumbbell bench press','dumbbell bench press form','Chest and triceps: the main chest builder',4,'8–12','On your bench; use the floor until it arrives'),
         E('Incline dumbbell press','incline dumbbell press form','Upper chest and shoulders: fuller chest',3,'8–12','Bench at a low incline; slow push-ups if you have no bench'),
         E('Paused one-arm row','paused one arm dumbbell row','Back and biceps: keeps shoulders healthy',4,'8–10 / arm','Hold 1 second at the top'),
@@ -471,16 +483,23 @@
     B:[ E('Single-leg hip thrust','single leg hip thrust dumbbell','Glute max: heaviest work for each side',4,'8–12 / leg','Dumbbell on working hip, full lockout'),
         E('Dumbbell split squat','dumbbell split squat glutes','Glutes, quads, inner thighs: deep stretch',3,'8–12 / leg','Weight at chest or by your side'),
         E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15–20 / leg','Pause at full extension'),
-        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'40 steps / hand','Go heavier than before') ]
+        E('Dumbbell suitcase carry','suitcase carry','Core, grip and posture',3,'40 steps / hand','Go heavier than before'),
+        E('Side plank leg lift','side plank leg lift','Obliques and side glutes: tougher side plank',3,'25–40 sec / side','Top leg raised; lower it if you wobble') ],
+    D:[ E('Elevated single-leg bridge','feet elevated single leg glute bridge','Glute max, hamstrings: longer range',3,'12–15 / leg','Foot on the couch or bench'),
+        E('Banded frog pumps','banded frog pumps','Glute max: high-rep finisher',3,'25–30','Squeeze hard at the top'),
+        E('Slow reverse crunch','slow reverse crunch form','Lower abs',3,'12–15','Lower for 3 seconds'),
+        E('Paused Pallof press','pallof press hold resistance band','Deep core and obliques',3,'10 / side','Hold 3 seconds with arms straight'),
+        E('Hollow body hold','hollow body hold form','Front of the core',3,'30–40 sec','Legs straighter than before'),
+        E('Slow mountain climber','slow mountain climber form','Abs, hip flexors, shoulders',3,'12 / side','Slow and controlled, hips low') ]
   };
-  function lightSet(d){ return { A:d.A.map(light), U:d.U.map(light), B:d.B.map(light) }; }
-  function addPhase(id, name, a, b, d, cardio){ PHASES.push({ id:id, name:name, weeks:[a,b], A:d.A, U:d.U, B:d.B, C:[cardio] }); }
+  function lightSet(d){ return { A:d.A.map(light), U:d.U.map(light), B:d.B.map(light), D:d.D.map(light) }; }
+  function addPhase(id, name, a, b, d, cardio){ PHASES.push({ id:id, name:name, weeks:[a,b], A:d.A, U:d.U, B:d.B, D:d.D, C:[cardio] }); }
   addPhase(5, 'Reset week', 15, 15, lightSet(HEALTH), C('20 min', 'Easy pace: you can chat the whole time'));
-  addPhase(6, 'Phase 4 · Full body + cardio', 16, 20, HEALTH, C('30 min', 'You can talk, but not sing'));
+  addPhase(6, 'Phase 4 · Lower body + core', 16, 20, HEALTH, C('30 min', 'You can talk, but not sing'));
   addPhase(7, 'Phase 5 · Stronger + fitter', 21, 26, HARDER, C('40 min', 'Try 6 faster 1-minute bursts in the middle'));
   var TOTAL = 26;
-  function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : w > 14 ? {1:'A', 2:'U', 3:'C', 4:'B', 5:'U', 6:'C'} : DAYPLAN; }
-  function dayName(k, w){ return w <= 14 ? 'Workout ' + k : {A:'Lower body A', B:'Lower body B', U:'Chest, back + arms', C:'Cardio'}[k]; }
+  function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : w > 14 ? {1:'A', 2:'U', 3:'C', 4:'B', 5:'D', 6:'C'} : DAYPLAN; }
+  function dayName(k, w){ return w <= 14 ? 'Workout ' + k : {A:'Lower body A + core', B:'Lower body B + core', U:'Chest, back + arms', D:'Core + glutes', C:'Cardio'}[k]; }
   var CORE = [
     E('Dead bug','dead bug exercise form','Deep abs: firmer, flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
     E('Reverse crunch','reverse crunch form','Lower abs: lower belly strength',3,'12–15','Curl hips up, no swinging'),
@@ -505,7 +524,7 @@
     13:'Last hard week before LVFC. Take your final photos and measurements at the end of it.',
     14:'LVFC week: two light sessions, then rest so you\'re not sore. Check your con dates.',
     15:'Reset week. Everything is light, so ease back in after LVFC and catch up on sleep.',
-    16:'Chest, arms and cardio join the plan. Start with easy weights and learn the new moves.',
+    16:'Lower body and core lead, with chest, arms and cardio added. Start with easy weights and learn the new moves.',
     17:'Add a rep or two wherever last week felt easy.',
     18:'Order your chest and arm equipment this week. Add weight on your hip thrusts and presses.',
     19:'Aim for 150 minutes of movement this week, counting walks.',
@@ -522,7 +541,7 @@
     ['db','Adjustable dumbbell (up to about 50 lb is best) or a 35 lb kettlebell','about $40–150'],
     ['loops','Long loop resistance bands (set of 3–5)','about $20–35'],
     ['mat','Exercise mat or thick towel (optional)','about $15–25'],
-    ['bench','Adjustable weight bench (flat and incline)','about $80–160'],
+    ['bench','Adjustable weight bench (also great for hip thrusts)','about $80–160'],
     ['db2','Second matching dumbbell, if you only have one','about $60–150'],
     ['bar','Doorway pull-up bar (optional)','about $25–40']
   ];
@@ -750,7 +769,7 @@
       html += '<h3>Add from week 4</h3>' + exHTML(CORE_PLUS,'',false);
     } else {
       var p = PHASES[browsePhase-1];
-      ['A','U','B','C'].forEach(function(k){ if (p[k]){ html += '<h3>'+dayName(k, p.weeks[0])+'</h3>'; p[k].forEach(function(ex){ html += exHTML(ex,'',false); }); } });
+      ['A','U','B','D','C'].forEach(function(k){ if (p[k]){ html += '<h3>'+dayName(k, p.weeks[0])+'</h3>'; p[k].forEach(function(ex){ html += exHTML(ex,'',false); }); } });
       if (p.id===1) html += '<p class="small">Week 3: add 1 set to the first two exercises of each workout.</p>';
     }
     document.getElementById('browse').innerHTML = html;
