@@ -118,6 +118,12 @@
   .shop-item a{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
   .shop-item .x2{min-width:0;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
   nav.tabs button{font-size:11px}
+  .how{font-size:14px} .how a{font-weight:600;white-space:nowrap}
+  .chart{margin-top:10px} .chart svg{display:block;width:100%;height:190px}
+  .chart text{fill:var(--muted);font-size:12px} .chart .val{fill:var(--ink);font-weight:700}
+  .key{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+  .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .mtable td,.mtable th{padding:8px 2px}
   .ticker{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;
     padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
   .tk-wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
@@ -260,13 +266,35 @@
       <div id="gearList"></div>
     </div>
     <div class="card">
-      <h2>Hip measurement log</h2>
-      <p class="sub">Measure at the widest point every 2 weeks.</p>
+      <h2>Weight log</h2>
+      <p class="sub">Weigh in once a week, same morning, after the bathroom and before eating.</p>
       <div class="row">
-        <div><label class="field" for="mDate">Date</label><input type="date" id="mDate"></div>
-        <div><label class="field" for="mVal">Hips (in)</label><input type="number" id="mVal" step="0.1" inputmode="decimal"></div>
+        <div><label class="field" for="wDate">Date</label><input type="date" id="wDate"></div>
+        <div><label class="field" for="wVal">Weight (lb)</label><input type="number" id="wVal" step="0.1" min="50" max="600" inputmode="decimal"></div>
       </div>
-      <button class="btn" id="mAdd">Add measurement</button>
+      <button class="btn" id="wAdd">Add weigh-in</button>
+      <p class="big-num" id="wNow" style="font-size:26px;margin-top:14px"></p>
+      <p class="sub" id="wChange"></p>
+      <div class="chart" id="wChart"></div>
+      <div id="wList"></div>
+    </div>
+    <div class="card">
+      <h2>Measurements</h2>
+      <p class="sub">Every 2 weeks, before eating, with the tape snug but not digging in. Fill in whichever you measure.</p>
+      <ul class="clean how">
+        <li><b>Hips:</b> around the widest part of your glutes. <a href="https://www.youtube.com/results?search_query=how+to+measure+hips+correctly+tape+measure" target="_blank" rel="noopener">How to measure ↗</a></li>
+        <li><b>Waist:</b> level with your belly button, relaxed, not sucked in. <a href="https://www.youtube.com/results?search_query=how+to+measure+waist+at+belly+button+tape+measure" target="_blank" rel="noopener">How to measure ↗</a></li>
+        <li><b>Thigh:</b> the thickest part of your upper leg, same leg each time. <a href="https://www.youtube.com/results?search_query=how+to+measure+thigh+circumference+tape+measure" target="_blank" rel="noopener">How to measure ↗</a></li>
+      </ul>
+      <label class="field" for="mDate">Date</label><input type="date" id="mDate">
+      <div class="row">
+        <div><label class="field" for="mHips">Hips (in)</label><input type="number" id="mHips" step="0.1" min="10" max="100" inputmode="decimal"></div>
+        <div><label class="field" for="mWaist">Waist (in)</label><input type="number" id="mWaist" step="0.1" min="10" max="100" inputmode="decimal"></div>
+        <div><label class="field" for="mThigh">Thigh (in)</label><input type="number" id="mThigh" step="0.1" min="5" max="60" inputmode="decimal"></div>
+      </div>
+      <button class="btn" id="mAdd">Add measurements</button>
+      <p class="small" id="mInsight" style="margin-top:12px"></p>
+      <div class="chart" id="mChart"></div>
       <div id="mList"></div>
     </div>
     <div class="card">
@@ -748,17 +776,78 @@
       return '<label class="check"><input type="checkbox" data-gear="'+g[0]+'"'+(got[g[0]]?' checked':'')+'><span><b>'+esc(g[1])+'</b><br><span class="small">'+esc(g[2])+'</span></span></label>';
     }).join('');
   }
-  function renderMeasure(){
-    var list = load('measure', []).slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; });
-    var el = document.getElementById('mList');
-    if (!list.length){ el.innerHTML = '<p class="small" style="margin-top:12px">No measurements yet.</p>'; return; }
-    var first = list[list.length-1].v;
-    el.innerHTML = '<table style="margin-top:12px"><tr><th>Date</th><th>Hips</th><th>Change</th><th></th></tr>' + list.map(function(m, i){
-      var ch = (m.v - first); var chs = (ch>0?'+':'') + ch.toFixed(1) + ' in';
-      return '<tr><td>'+fmt(parseDate(m.d))+'</td><td>'+m.v.toFixed(1)+' in</td><td>'+(i===list.length-1?'start':chs)+'</td>'+
-             '<td><button class="set" style="min-width:0;height:30px;padding:0 10px" data-del="'+m.d+'">×</button></td></tr>';
+  // line chart: series = [{color, pts:[{d:'YYYY-MM-DD', v:number}]}]
+  function lineChart(elId, series, signed){
+    var lab = function(v){ return (signed && v > 0.04 ? '+' : v < -0.04 ? '−' : '') + Math.abs(v).toFixed(1); };
+    var el = document.getElementById(elId);
+    series = series.filter(function(x){ return x.pts.length; });
+    var all = []; series.forEach(function(x){ x.pts.forEach(function(q){ all.push(q); }); });
+    if (all.length < 2 || !series.some(function(x){ return x.pts.length > 1; })){ el.innerHTML = ''; return; }
+    var W = Math.max(260, el.clientWidth || 320), H = 190, L = 38, R = 46, T0 = 14, B = 26;
+    var ts = all.map(function(q){ return parseDate(q.d).getTime(); }), t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts);
+    var vs = all.map(function(q){ return q.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = Math.max(0.5, (hi-lo)*0.2); lo -= pad; hi += pad;
+    var X = function(d){ return t1 === t0 ? (L+W-R)/2 : L + (parseDate(d).getTime()-t0)/(t1-t0)*(W-L-R); };
+    var Y = function(v){ return T0 + (hi-v)/(hi-lo)*(H-T0-B); };
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Progress chart">';
+    [0, 0.5, 1].forEach(function(f){ var v = lo + (hi-lo)*f, y = Y(v); svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+lab(v)+'</text>'; });
+    var short = function(ms){ return new Date(ms).toLocaleDateString(undefined, {month:'short', day:'numeric'}); };
+    svg += '<text x="'+L+'" y="'+(H-6)+'">'+short(t0)+'</text>' + (t1 !== t0 ? '<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+short(t1)+'</text>' : '');
+    series.forEach(function(x){
+      var ps = x.pts.slice().sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+      svg += '<polyline fill="none" stroke="'+x.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+ps.map(function(q){ return X(q.d).toFixed(1)+','+Y(q.v).toFixed(1); }).join(' ')+'"/>';
+      ps.forEach(function(q){ svg += '<circle cx="'+X(q.d).toFixed(1)+'" cy="'+Y(q.v).toFixed(1)+'" r="3.5" fill="'+x.color+'"/>'; });
+      var last = ps[ps.length-1]; svg += '<text class="val" x="'+(X(last.d)+7).toFixed(1)+'" y="'+(Y(last.v)+4).toFixed(1)+'">'+lab(last.v)+'</text>';
+    });
+    el.innerHTML = svg + '</svg>';
+  }
+  function delta(n, unit){ return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1) + ' ' + unit; }
+  function num(v){ v = parseFloat(v); return isFinite(v) ? v : null; }
+
+  function renderWeight(){
+    var list = load('weight', []); if (!Array.isArray(list)) list = [];
+    list = list.filter(function(w){ return w && w.d && num(w.v) !== null; }).sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+    var now = document.getElementById('wNow'), ch = document.getElementById('wChange'), l = document.getElementById('wList');
+    if (!list.length){ now.textContent = ''; ch.textContent = 'Add your first weigh-in to start the chart.'; document.getElementById('wChart').innerHTML = ''; l.innerHTML = ''; return; }
+    var first = list[0], last = list[list.length-1], total = last.v - first.v;
+    now.textContent = last.v.toFixed(1) + ' lb';
+    if (list.length === 1){ ch.textContent = 'Starting weight. Next weigh-in in a week.'; }
+    else {
+      var days = Math.max(1, Math.round((parseDate(last.d) - parseDate(first.d))/864e5)), perWk = total / days * 7;
+      ch.textContent = delta(total, 'lb') + ' since ' + fmt(parseDate(first.d)) + (days >= 13 ? ' · about ' + delta(perWk, 'lb') + ' a week' : '');
+    }
+    lineChart('wChart', [{ color: 'var(--accent)', pts: list }]);
+    l.innerHTML = '<table class="mtable" style="margin-top:12px"><tr><th>Date</th><th>Weight</th><th>Change</th><th></th></tr>' + list.slice().reverse().slice(0, 12).map(function(w, i, arr){
+      var prev = list[list.indexOf(w)-1];
+      return '<tr><td>'+fmt(parseDate(w.d))+'</td><td>'+w.v.toFixed(1)+' lb</td><td>'+(prev ? delta(w.v - prev.v, 'lb') : 'start')+'</td>'+
+             '<td style="text-align:right"><button class="set" style="min-width:0;height:32px;padding:0 10px" data-delw="'+w.d+'" aria-label="Remove weigh-in">×</button></td></tr>';
     }).join('') + '</table>';
   }
+
+  function renderMeasure(){
+    var list = load('measure', []); if (!Array.isArray(list)) list = [];
+    list = list.filter(function(m){ return m && m.d; }).map(function(m){ return { d: m.d, hips: num(m.hips !== undefined ? m.hips : m.v), waist: num(m.waist), thigh: num(m.thigh) }; })
+      .sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+    var el = document.getElementById('mList'), ins = document.getElementById('mInsight');
+    if (!list.length){ el.innerHTML = '<p class="small" style="margin-top:12px">No measurements yet.</p>'; ins.textContent = ''; document.getElementById('mChart').innerHTML = ''; return; }
+    var pick = function(k){ return list.filter(function(m){ return m[k] !== null; }).map(function(m){ return { d: m.d, v: m[k] }; }); };
+    var h = pick('hips'), w = pick('waist'), t = pick('thigh');
+    var dh = h.length > 1 ? h[h.length-1].v - h[0].v : null, dw = w.length > 1 ? w[w.length-1].v - w[0].v : null;
+    ins.innerHTML = dh === null ? 'Measure again in 2 weeks to see your trend.' :
+      'Hips ' + delta(dh, 'in') + (dw !== null ? ', waist ' + delta(dw, 'in') : '') + ' since your first entry. ' +
+      (dw === null ? 'Log your waist too, to tell muscle from fat.' :
+       dh > 0.2 && dw < 0.5 ? '<b>Hips up while your waist holds steady: a good sign of glute growth.</b>' :
+       dh > 0.2 && dw >= 0.5 ? 'Both are going up, so trim about 150 calories a day.' :
+       dw > 0.5 ? 'Waist is up more than hips: ease calories down slightly.' : 'Keep going; changes take a few weeks to show.');
+    var ch = function(a){ return a.length > 1 ? a.map(function(q){ return { d: q.d, v: q.v - a[0].v }; }) : []; };
+    lineChart('mChart', [{ color: '#3b7dd8', pts: ch(h) }, { color: '#e8743b', pts: ch(w) }, { color: '#19a979', pts: ch(t) }], true);
+    if (document.getElementById('mChart').innerHTML) document.getElementById('mChart').innerHTML += '<p class="small" style="margin:4px 0 0">Change in inches since your first entry</p><div class="key">'+(h.length>1?'<span><i style="background:#3b7dd8"></i>Hips</span>':'')+(w.length>1?'<span><i style="background:#e8743b"></i>Waist</span>':'')+(t.length>1?'<span><i style="background:#19a979"></i>Thigh</span>':'')+'</div>';
+    var c = function(v){ return v === null ? '–' : v.toFixed(1); };
+    el.innerHTML = '<table class="mtable" style="margin-top:12px"><tr><th>Date</th><th>Hips</th><th>Waist</th><th>Thigh</th><th></th></tr>' + list.slice().reverse().map(function(m){
+      return '<tr><td>'+new Date(parseDate(m.d)).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</td><td>'+c(m.hips)+'</td><td>'+c(m.waist)+'</td><td>'+c(m.thigh)+'</td>'+
+             '<td style="text-align:right"><button class="set" style="min-width:0;height:32px;padding:0 10px" data-del="'+m.d+'" aria-label="Remove measurement">×</button></td></tr>';
+    }).join('') + '</table>';
+  }
+
   // ---------- muscle map ----------
   function renderMap(){
     var C = {gmax:'#3b7dd8', gmed:'#e8743b', ham:'#19a979', back:'#6b7fa3', inner:'#d44a8a', abs:'#2e9d3a', obl:'#7b5cc4', quad:'#e05a5a'};
@@ -852,7 +941,7 @@
       '<figure>'+(a===b ? '<div class="slot">Add a later photo</div>' : slotHTML('w'+b+'-'+angle, 'Week '+b, false))+'<figcaption>'+(a===b?'Later':'Week '+b)+'</figcaption></figure>';
   }
 
-  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderPhotoTab(); renderProteinLog(); renderShop(); }
+  function renderAll(){ renderHeader(); renderToday(); renderBrowse(); renderGear(); renderMeasure(); renderWeight(); renderPhotoTab(); renderProteinLog(); renderShop(); }
 
   // ---------- events ----------
   document.addEventListener('click', function(e){
@@ -867,6 +956,7 @@
     if (t.dataset.tab){
       document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b===t); });
       ['today','plan','food','shop','photos','progress'].forEach(function(id){ document.getElementById('tab-'+id).classList.toggle('hidden', id!==t.dataset.tab); });
+      if (t.dataset.tab === 'progress'){ renderMeasure(); renderWeight(); }
       window.scrollTo(0,0); return;
     }
     if (t.dataset.ph){ browsePhase = t.dataset.ph==='core' ? 'core' : +t.dataset.ph; renderBrowse(); return; }
@@ -876,6 +966,7 @@
     if (t.dataset.pdel !== undefined){ var lg = pLog(), dk = iso(new Date()); if (lg[dk]){ lg[dk].splice(+t.dataset.pdel, 1); save('protein', lg); renderProteinLog(); } return; }
     if (t.dataset.delphoto){ e.stopPropagation(); dbDel(t.dataset.delphoto).then(renderPhotoTab); return; }
     if (t.dataset.angle){ angle = t.dataset.angle; save('angle', angle); renderPhotoTab(); return; }
+    if (t.dataset.delw){ save('weight', load('weight', []).filter(function(w){ return w.d !== t.dataset.delw; })); renderWeight(); return; }
     if (t.dataset.del){ save('measure', load('measure', []).filter(function(m){ return m.d !== t.dataset.del; })); renderMeasure(); return; }
   });
   document.addEventListener('change', function(e){
@@ -901,10 +992,20 @@
     document.getElementById('pGrams').value = ''; document.getElementById('pName').value = '';
   });
   document.getElementById('mAdd').addEventListener('click', function(){
-    var d = document.getElementById('mDate').value, v = parseFloat(document.getElementById('mVal').value);
-    if (!d || !v) return;
-    var list = load('measure', []).filter(function(m){ return m.d !== d; }); list.push({d:d, v:v}); save('measure', list);
-    document.getElementById('mVal').value = ''; renderMeasure();
+    var d = document.getElementById('mDate').value, e = { d: d };
+    [['hips','mHips'],['waist','mWaist'],['thigh','mThigh']].forEach(function(f){ var v = num(document.getElementById(f[1]).value); if (v !== null && v > 0) e[f[0]] = v; });
+    if (!d || (e.hips === undefined && e.waist === undefined && e.thigh === undefined)) return;
+    var list = load('measure', []); list = Array.isArray(list) ? list : [];
+    var old = list.filter(function(m){ return m.d === d; })[0]; // same day: keep fields not re-entered
+    if (old) ['hips','waist','thigh'].forEach(function(k){ var ov = old[k] !== undefined ? old[k] : (k === 'hips' ? old.v : undefined); if (e[k] === undefined && ov !== undefined) e[k] = ov; });
+    list = list.filter(function(m){ return m.d !== d; }); list.push(e); save('measure', list);
+    ['mHips','mWaist','mThigh'].forEach(function(id){ document.getElementById(id).value = ''; }); renderMeasure();
+  });
+  document.getElementById('wAdd').addEventListener('click', function(){
+    var d = document.getElementById('wDate').value, v = num(document.getElementById('wVal').value);
+    if (!d || v === null || v < 50 || v > 600) return;
+    var list = load('weight', []); list = (Array.isArray(list) ? list : []).filter(function(w){ return w.d !== d; }); list.push({ d: d, v: v }); save('weight', list);
+    document.getElementById('wVal').value = ''; renderWeight();
   });
   document.getElementById('resetBtn').addEventListener('click', function(){
     var dkey = iso(today);
@@ -1026,11 +1127,14 @@
     showCfg();
   })();
 
+  window.addEventListener('resize', function(){ renderMeasure(); renderWeight(); });
+
   // init
   renderMap();
   dbAll().then(function(all){ photos = all || {}; renderPhotoTab(); window.__sync.pull(); });
   document.getElementById('startDate').value = startISO;
   document.getElementById('mDate').value = iso(today);
+  document.getElementById('wDate').value = iso(today);
   document.getElementById('goalWt').value = load('goalWt', '');
   renderAll(); renderProtein();
 })();
