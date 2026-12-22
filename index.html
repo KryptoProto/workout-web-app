@@ -113,6 +113,8 @@
   .shop-item label{flex:1;min-width:0;cursor:pointer}
   .shop-item label b{font-weight:600}
   .shop-item.got label{color:var(--muted);text-decoration:line-through}
+  .shop-item .price{font-size:13px;font-weight:600;color:var(--good)}
+  .shop-item.got .price{color:var(--muted)}
   .shop-item a{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
   .shop-item .x2{min-width:0;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
   nav.tabs button{font-size:11px}
@@ -294,6 +296,7 @@
       <h2>Walmart shopping list</h2>
       <p class="sub">One week of food for about 120 g of protein a day. Tap an item to check it off; tap "Walmart" to find it in the app or online.</p>
       <p class="big-num" id="shopCount" style="font-size:24px"></p>
+      <p class="sub" id="shopCost" style="margin:4px 0 8px"></p>
       <div class="progress"><div id="shopBar" style="width:0%"></div></div>
       <div id="shopList"></div>
     </div>
@@ -676,52 +679,56 @@
   }
 
   // ---------- shopping list (Walmart, one week) ----------
+  // Prices: Walmart online, Salt Lake City area, checked Dec 22, 2026. true = looked up, false = estimate (shown with ~).
+  var SHOP_PRICES_DATE = 'Dec 22, 2026';
   var SHOP = [
     ['Meat & seafood', [
-      ['chicken','Boneless skinless chicken breast','3 lb','boneless skinless chicken breast family pack'],
-      ['turkey','93% lean ground turkey','2 lb','93% lean ground turkey'],
-      ['tuna','Chunk light tuna in water','2 cans','chunk light tuna in water'] ]],
+      ['chicken','Great Value frozen chicken breast','3 lb bag','great value boneless skinless chicken breasts 3 lb',8.94,true],
+      ['turkey','93% lean ground turkey','2 × 1 lb packs','93% lean ground turkey',10.68,true],
+      ['tuna','Great Value chunk light tuna in water','2 cans','great value chunk light tuna in water 5 oz',1.92,true] ]],
     ['Dairy & eggs', [
-      ['eggs','Large eggs','18 count','great value large eggs 18 count'],
-      ['yogurt','Plain nonfat Greek yogurt','2 × 32 oz tubs','great value plain nonfat greek yogurt 32 oz'],
-      ['cottage','Low-fat cottage cheese','16 oz','low fat cottage cheese 16 oz'],
-      ['cheese','Shredded cheese','8 oz bag','great value shredded cheese 8 oz'] ]],
+      ['eggs','Great Value large eggs','18 count','great value large eggs 18 count',2.47,true],
+      ['yogurt','Great Value plain nonfat Greek yogurt','2 × 32 oz tubs','great value plain nonfat greek yogurt 32 oz',6.56,true],
+      ['cottage','Great Value low-fat cottage cheese','16 oz','great value low fat cottage cheese 16 oz',2.24,true],
+      ['cheese','Great Value shredded cheese','8 oz bag','great value shredded cheese 8 oz',1.97,true] ]],
     ['Produce', [
-      ['bananas','Bananas','7','bananas'],
-      ['peppers','Bell peppers','4','bell peppers'],
-      ['onions','Yellow onions','2','yellow onions'],
-      ['broccoli','Broccoli','2 heads','broccoli crowns'],
-      ['zucchini','Zucchini','2','zucchini'],
-      ['spinach','Baby spinach','1 bag','baby spinach'],
-      ['potatoes','Russet potatoes','3 lb bag','russet potatoes 3 lb'] ]],
+      ['bananas','Bananas','7','bananas',1.75,false],
+      ['peppers','Bell peppers','4','green bell pepper',3.00,true],
+      ['onions','Yellow onions','2','yellow onions',1.50,false],
+      ['broccoli','Broccoli','2 crowns','broccoli crowns',3.50,false],
+      ['zucchini','Zucchini','2','zucchini',1.80,false],
+      ['spinach','Baby spinach','1 bag','baby spinach',2.50,false],
+      ['potatoes','Russet potatoes','5 lb bag','russet potatoes 5 lb',3.47,true] ]],
     ['Frozen', [
-      ['berries','Frozen mixed berries','1 bag','great value frozen mixed berries'] ]],
+      ['berries','Great Value frozen mixed berries','1 bag','great value frozen mixed berries',3.75,false] ]],
     ['Pantry', [
-      ['rice','Long grain white rice','2 lb bag','great value long grain white rice 2 lb'],
-      ['beans','Black beans','2 cans','great value black beans can'],
-      ['granola','Granola','1 bag','granola'],
-      ['tortillas','Whole-wheat tortillas','1 pack','whole wheat tortillas'],
-      ['salsa','Salsa','1 jar','salsa'],
-      ['taco','Taco seasoning','2 packets','taco seasoning'],
-      ['honey','Honey','1 bottle','honey'],
-      ['almonds','Almonds','1 bag','whole almonds'] ]],
+      ['rice','Great Value long grain white rice','2 lb bag','great value long grain enriched rice 32 oz',1.77,true],
+      ['beans','Great Value black beans','2 cans','great value black beans 15 oz',1.72,true],
+      ['granola','Granola','1 bag','granola',3.00,false],
+      ['tortillas','Whole-wheat tortillas','1 pack','whole wheat tortillas',2.50,false],
+      ['salsa','Salsa','1 jar','salsa',2.50,false],
+      ['taco','Taco seasoning','2 packets','taco seasoning',1.20,false],
+      ['honey','Honey','1 bottle','honey',4.50,false],
+      ['almonds','Almonds','1 bag','whole almonds',5.50,false] ]],
     ['Supplements', [
-      ['powder','Protein powder','1 tub (lasts several weeks)','whey protein powder'] ]]
+      ['powder','Equate whey protein powder','24 oz (lasts several weeks)','equate whey protein powder 24 oz',19.87,true] ]]
   ];
   function shopState(){ var s = load('shop', {}); if (!s || typeof s !== 'object') s = {}; s.got = s.got || {}; s.custom = s.custom || []; return s; }
   function wm(q){ return 'https://www.walmart.com/search?q=' + encodeURIComponent(q); }
-  function shopRow(id, name, qty, q, st, custom){
+  function money(n){ return '$' + n.toFixed(2); }
+  function shopRow(id, name, qty, q, st, custom, price, exact){
     var got = !!st.got[id];
     return '<div class="shop-item'+(got?' got':'')+'"><input type="checkbox" id="si-'+id+'" data-shop="'+id+'"'+(got?' checked':'')+'>' +
-      '<label for="si-'+id+'"><b>'+esc(name)+'</b>'+(qty?' <span class="small">· '+esc(qty)+'</span>':'')+'</label>' +
+      '<label for="si-'+id+'"><b>'+esc(name)+'</b>'+(qty?' <span class="small">· '+esc(qty)+'</span>':'') +
+      (price ? '<br><span class="price">'+(exact?'':'~')+money(price)+'</span>' : '')+'</label>' +
       '<a href="'+wm(q)+'" target="_blank" rel="noopener">Walmart ↗</a>' +
       (custom ? '<button class="x2" data-shopdel="'+id+'" aria-label="Remove item">×</button>' : '') + '</div>';
   }
   function renderShop(){
-    var st = shopState(), html = '', total = 0, done = 0;
+    var st = shopState(), html = '', total = 0, done = 0, cost = 0, inCart = 0;
     SHOP.forEach(function(sec){
       html += '<div class="shop-sec">'+esc(sec[0])+'</div>';
-      sec[1].forEach(function(it){ total++; if (st.got[it[0]]) done++; html += shopRow(it[0], it[1], it[2], it[3], st, false); });
+      sec[1].forEach(function(it){ total++; cost += it[4]; if (st.got[it[0]]){ done++; inCart += it[4]; } html += shopRow(it[0], it[1], it[2], it[3], st, false, it[4], it[5]); });
     });
     if (st.custom.length){
       html += '<div class="shop-sec">Added by you</div>';
@@ -729,6 +736,8 @@
     }
     document.getElementById('shopList').innerHTML = html;
     document.getElementById('shopCount').textContent = done + ' of ' + total + ' in the cart';
+    document.getElementById('shopCost').innerHTML = '<b>About '+money(cost)+'</b> for everything · '+money(inCart)+' in the cart · '+money(cost-inCart)+' left' +
+      '<br><span class="small">Most weeks you only need the fresh items (about $56); pantry items and protein powder last several weeks. Walmart prices for the Salt Lake City area, checked '+SHOP_PRICES_DATE+'; ~ means estimated. Store prices change.</span>';
     document.getElementById('shopBar').style.width = (total ? done / total * 100 : 0) + '%';
   }
 
