@@ -231,13 +231,18 @@
       <div id="pList"></div>
     </div>
     <div class="card">
+      <h2>Daily calories</h2>
+      <p class="big-num">1,750–1,800</p>
+      <p class="sub">For reaching 130 lb by mid-March, about half a pound a week. Losing more than 1 lb a week? Eat 150 more a day. Don't go below 1,600.</p>
+    </div>
+    <div class="card">
       <h2>Protein log</h2>
       <p class="sub">Your daily totals for the last 14 days.</p>
       <div id="pHistory"></div>
     </div>
     <div class="card">
       <h2>Daily protein</h2>
-      <p class="sub">Aim for 0.7–1 g per pound of your goal bodyweight, every day.</p>
+      <p class="sub">About 0.9 g per pound of your goal bodyweight, every day. It protects muscle while you lean out.</p>
       <label class="field" for="goalWt">Goal bodyweight (lb)</label>
       <input type="number" id="goalWt" inputmode="numeric" placeholder="e.g. 150">
       <div id="proteinOut"></div>
@@ -267,7 +272,7 @@
       </ul>
       <h3>Also</h3>
       <ul class="clean">
-        <li>Eat slightly more than usual so your muscles have material to grow.</li>
+        <li>Snack on fruit or a shake; nuts, oils and cheese add calories fast.</li>
         <li>Sleep 7–9 hours. Growth happens during recovery.</li>
       </ul>
     </div>
@@ -412,7 +417,7 @@
           E('Goblet squat','goblet squat form','Glutes, quads, core: overall lower-body size',3,'10–12','Sit deep, knees out'),
           E('Banded kickback','resistance band glute kickback','Upper glute max: builds the top "shelf"',3,'15 / leg','Band around a sturdy anchor'),
           E('Banded side walk','banded lateral side walk form','Glute medius: side glute size, hip stability',3,'15 steps each way','Stay low, toes forward') ] },
-    { id:3, name:'Phase 3 · Heavier + harder', weeks:[9,12],
+    { id:3, name:'Phase 3 · Heavier + harder', weeks:[9,13],
       A:[ E('Paused dumbbell hip thrust','paused hip thrust dumbbell','Glute max, glute medius: more tension at the top',5,'8–10','3-sec pause, band around knees'),
           E('1½-rep dumbbell split squat','one and a half rep split squat','Glutes, quads, inner thighs: extra time in the deep stretch for growth',4,'8–10 / leg','Down, halfway up, down again, then all the way up = 1 rep'),
           E('Single-leg dumbbell RDL','single leg dumbbell romanian deadlift','Lower glutes, hamstrings: shapes glute-thigh line',3,'8–10 / leg','Slow on the way down'),
@@ -422,6 +427,11 @@
           E('Banded kickback','resistance band glute kickback','Upper glute max: rounds the top of the glutes',3,'15–20 / leg','Pause at full extension'),
           E('Banded frog pumps','banded frog pumps','Glute max: high-rep finisher',2,'30+','Finish with a burn') ] }
   ];
+  // LVFC week: same moves as phase 3, two light sets
+  function light(x){ var c = {}; for (var k in x) c[k] = x[k]; c.sets = 2; c.note = 'Light: stop well short of failure'; return c; }
+  PHASES.push({ id:4, name:'LVFC week · Light', weeks:[14,14], A:PHASES[2].A.map(light), B:PHASES[2].B.map(light) });
+  var TOTAL = 14;
+  function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : DAYPLAN; }
   var CORE = [
     E('Dead bug','dead bug exercise form','Deep abs: firmer, flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
     E('Reverse crunch','reverse crunch form','Lower abs: lower belly strength',3,'12–15','Curl hips up, no swinging'),
@@ -442,7 +452,9 @@
     9:'New, harder exercises. Start a little lighter and get the form right.',
     10:'Pauses and single-leg work make the same weight harder. Push every set.',
     11:'Last set of every exercise to failure, clean form only.',
-    12:'Final week. Take your final photos and measurements at the end of it.'
+    12:'Beat your week 11 numbers on every main lift.',
+    13:'Last hard week before LVFC. Take your final photos and measurements at the end of it.',
+    14:'LVFC week: two light sessions, then rest so you\'re not sore. Check your con dates.'
   };
   var GEAR = [
     ['band','Fabric hip circle band (medium or heavy)','about $15–25'],
@@ -464,7 +476,7 @@
   var startISO = getStart();
   var today = new Date(); today.setHours(0,0,0,0);
 
-  function weekOf(date){ var s = parseDate(startISO); return Math.floor((date - s)/864e5/7) + 1; }
+  function weekOf(date){ var s = parseDate(startISO); return Math.floor(Math.round((date - s)/864e5)/7) + 1; /* round: clock changes make 23-hour days */ }
   function phaseFor(w){ for (var i=0;i<PHASES.length;i++){ if (w>=PHASES[i].weeks[0] && w<=PHASES[i].weeks[1]) return PHASES[i]; } return null; }
 
   // ---------- render helpers ----------
@@ -486,11 +498,11 @@
 
   // ---------- header ----------
   function renderHeader(){
-    var s = parseDate(startISO), end = addDays(s, 83), w = weekOf(today);
-    var pct = Math.max(0, Math.min(100, ((today - s)/864e5 + 1) / 84 * 100));
+    var s = parseDate(startISO), end = addDays(s, TOTAL*7-1), w = weekOf(today);
+    var pct = Math.max(0, Math.min(100, ((today - s)/864e5 + 1) / (TOTAL*7) * 100));
     document.getElementById('dateLine').textContent = fmt(today);
     document.getElementById('bar').style.width = pct + '%';
-    document.getElementById('weekLabel').textContent = w < 1 ? 'Starts ' + fmt(s) : (w > 12 ? 'Plan complete' : 'Week ' + w + ' of 12');
+    document.getElementById('weekLabel').textContent = w < 1 ? 'Starts ' + fmt(s) : (w > TOTAL ? 'Plan complete' : 'Week ' + w + ' of ' + TOTAL);
     document.getElementById('endLabel').textContent = 'Ends ' + fmt(end);
   }
 
@@ -499,26 +511,28 @@
     var el = document.getElementById('tab-today'), w = weekOf(today), ph = phaseFor(w), dow = today.getDay();
     var html = '';
     if (w < 1){ el.innerHTML = '<div class="card rest-day"><div class="big">⏳</div><h2>Your plan starts '+fmt(parseDate(startISO))+'</h2></div>'; return; }
-    if (w > 12){ el.innerHTML = '<div class="card rest-day"><div class="big">🏁</div><h2>12 weeks done</h2><p class="sub">Take your final photos and compare them with week 1.</p></div>'; return; }
+    if (w > TOTAL){ el.innerHTML = '<div class="card rest-day"><div class="big">🏁</div><h2>Plan done</h2><p class="sub">Take your final photos and compare them with week 1.</p></div>'; return; }
     if (w === 3) html += '<div class="card alert"><h2>Order your equipment this week</h2><p class="sub" style="margin:0">It should arrive before week 4 starts. See the Progress tab.</p></div>';
     html += '<div class="card"><span class="pill">'+esc(ph.name)+'</span><span class="pill good">Week '+w+'</span>'+
             '<h3 style="margin-top:12px">This week</h3><p class="sub" style="margin:0">'+esc(WEEK_TIPS[w])+'</p></div>';
-    var which = DAYPLAN[dow], dkey = iso(today);
-    if (!which){
-      var next = 1; while(!DAYPLAN[(dow+next)%7]) next++;
+    var plan = planFor(w), which = plan[dow], dkey = iso(today);
+    if (!which && w === TOTAL){
+      html += '<div class="card rest-day"><div class="big">🎉</div><h2>LVFC time</h2><p class="sub">The work is done. For a pump before photos or going out: 2–3 sets of banded glute bridges and frog pumps.</p></div>';
+    } else if (!which){
+      var next = 1; while(!plan[(dow+next)%7]) next++;
       html += '<div class="card rest-day"><div class="big">🛌</div><h2>Rest day</h2><p class="sub">Recovery is when your glutes grow. Hit your protein and sleep 7–9 hours.</p>'+
-              '<p class="small">Next: Workout '+DAYPLAN[(dow+next)%7]+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
+              '<p class="small">Next: Workout '+plan[(dow+next)%7]+' on '+DAYNAMES[(dow+next)%7]+'.</p></div>';
     } else {
       tickerQueue = [];
       ph[which].forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.'+which+'.'+i, sets: ex.sets + (ph.id===1 ? extraFor(w, which, i) : 0) }); });
-      if (which === 'B'){ CORE.forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.core.'+i, sets: ex.sets, core: true }); });
+      if (which === 'B' && w < TOTAL){ CORE.forEach(function(ex, i){ tickerQueue.push({ ex: ex, key: dkey+'.core.'+i, sets: ex.sets, core: true }); });
         if (w >= 4) tickerQueue.push({ ex: CORE_PLUS, key: dkey+'.core.plus', sets: CORE_PLUS.sets, core: true }); }
       html += '<button class="btn" data-start="1" style="font-size:18px;padding:16px;margin-top:14px">▶ Start workout '+which+'</button>' +
               '<p class="small" style="text-align:center;margin:6px 0 0">Counts your reps and sets and times your rest, one exercise at a time.</p>';
       html += '<div class="card"><h2>Workout '+which+'</h2><p class="sub">'+DAYNAMES[dow]+' · tap each set when it\'s done</p>';
       ph[which].forEach(function(ex, i){ html += exHTML(ex, dkey+'.'+which+'.'+i, true, ph.id===1 ? extraFor(w, which, i) : 0); });
       html += '</div>';
-      if (which === 'B'){
+      if (which === 'B' && w < TOTAL){
         html += '<div class="card"><h2>Core</h2><p class="sub">Right after Workout B</p>';
         CORE.forEach(function(ex, i){ html += exHTML(ex, dkey+'.core.'+i, true); });
         if (w >= 4) html += exHTML(CORE_PLUS, dkey+'.core.plus', true);
@@ -661,7 +675,7 @@
   var browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id;
   function renderBrowse(){
     var seg = document.getElementById('phaseSeg');
-    seg.innerHTML = PHASES.map(function(p){ return '<button data-ph="'+p.id+'" class="'+(p.id===browsePhase?'on':'')+'">Weeks '+p.weeks[0]+'–'+p.weeks[1]+'</button>'; }).join('') +
+    seg.innerHTML = PHASES.map(function(p){ return '<button data-ph="'+p.id+'" class="'+(p.id===browsePhase?'on':'')+'">'+(p.weeks[0]===p.weeks[1] ? 'Week '+p.weeks[0] : 'Weeks '+p.weeks[0]+'–'+p.weeks[1])+'</button>'; }).join('') +
       '<button data-ph="core" class="'+(browsePhase==='core'?'on':'')+'">Core</button>';
     var html = '';
     if (browsePhase === 'core'){
@@ -680,14 +694,20 @@
   function renderProtein(){
     var v = parseFloat(document.getElementById('goalWt').value), out = document.getElementById('proteinOut');
     if (!v || v < 60 || v > 400){ out.innerHTML = ''; return; }
-    var lo = Math.round(v*0.7), hi = Math.round(v), mid = Math.round(v*0.85);
+    var lo = Math.round(v*0.8), hi = Math.round(v), mid = Math.round(v*0.92);
     out.innerHTML = '<p class="big-num">'+mid+' g / day</p><p class="sub">Range '+lo+'–'+hi+' g · about '+Math.round(mid/4)+' g per meal over 4 meals</p>';
   }
 
   // ---------- protein tracker ----------
   var FOODS = [['Chicken breast','4 oz',35],['Canned tuna','1 can',25],['Protein shake','1 scoop',25],['Cottage cheese','1 cup',25],
                ['Greek yogurt','1 cup',20],['Eggs','3 large',18],['Lean beef or turkey','4 oz',28],['Lentils or beans','1 cup',16]];
-  function pTarget(){ var v = parseFloat(load('goalWt','')); return (v >= 60 && v <= 400) ? Math.round(v*0.85) : 0; }
+  function setGoal(){
+    if (load('goalV2', 0)) return; var g = load('goalWt','');
+    if (g === '' || +g === 140) saveLocal('goalWt', '130');
+    saveLocal('goalV2', 1); if (window.__sync) window.__sync.changed();
+  }
+  setGoal();
+  function pTarget(){ var v = parseFloat(load('goalWt','')); return (v >= 60 && v <= 400) ? Math.round(v*0.92) : 0; }
   function pLog(){ var l = load('protein', {}); return (l && typeof l === 'object') ? l : {}; }
   function pAddEntry(name, g){
     var log = pLog(), k = iso(new Date()), now = new Date();
@@ -750,8 +770,7 @@
       ['tortillas','Whole-wheat tortillas','1 pack','whole wheat tortillas',2.50,false],
       ['salsa','Salsa','1 jar','salsa',2.50,false],
       ['taco','Taco seasoning','2 packets','taco seasoning',1.20,false],
-      ['honey','Honey','1 bottle','honey',4.50,false],
-      ['almonds','Almonds','1 bag','whole almonds',5.50,false] ]],
+      ['honey','Honey','1 bottle','honey',4.50,false] ]],
     ['Supplements', [
       ['powder','Equate whey protein powder','24 oz (lasts several weeks)','equate whey protein powder 24 oz',19.87,true] ]]
   ];
@@ -791,7 +810,7 @@
     }).join('');
   }
   // line chart: series = [{color, pts:[{d:'YYYY-MM-DD', v:number}]}]
-  function lineChart(elId, series, signed){
+  function lineChart(elId, series, signed, goal){
     var lab = function(v){ return (signed && v > 0.04 ? '+' : v < -0.04 ? '−' : '') + Math.abs(v).toFixed(1); };
     var el = document.getElementById(elId);
     series = series.filter(function(x){ return x.pts.length; });
@@ -799,13 +818,14 @@
     if (all.length < 2 || !series.some(function(x){ return x.pts.length > 1; })){ el.innerHTML = ''; return; }
     var W = Math.max(260, el.clientWidth || 320), H = 190, L = 38, R = 46, T0 = 14, B = 26;
     var ts = all.map(function(q){ return parseDate(q.d).getTime(); }), t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts);
-    var vs = all.map(function(q){ return q.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = Math.max(0.5, (hi-lo)*0.2); lo -= pad; hi += pad;
+    var vs = all.map(function(q){ return q.v; }); if (goal) vs.push(goal); var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = Math.max(0.5, (hi-lo)*0.2); lo -= pad; hi += pad;
     var X = function(d){ return t1 === t0 ? (L+W-R)/2 : L + (parseDate(d).getTime()-t0)/(t1-t0)*(W-L-R); };
     var Y = function(v){ return T0 + (hi-v)/(hi-lo)*(H-T0-B); };
     var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Progress chart">';
     [0, 0.5, 1].forEach(function(f){ var v = lo + (hi-lo)*f, y = Y(v); svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+lab(v)+'</text>'; });
     var short = function(ms){ return new Date(ms).toLocaleDateString(undefined, {month:'short', day:'numeric'}); };
     svg += '<text x="'+L+'" y="'+(H-6)+'">'+short(t0)+'</text>' + (t1 !== t0 ? '<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+short(t1)+'</text>' : '');
+    if (goal) svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(goal)+'" y2="'+Y(goal)+'" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 5"/><text x="'+(W-R+5)+'" y="'+(Y(goal)+4)+'">Goal</text>';
     series.forEach(function(x){
       var ps = x.pts.slice().sort(function(a,b){ return a.d < b.d ? -1 : 1; });
       svg += '<polyline fill="none" stroke="'+x.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+ps.map(function(q){ return X(q.d).toFixed(1)+','+Y(q.v).toFixed(1); }).join(' ')+'"/>';
@@ -822,14 +842,17 @@
     list = list.filter(function(w){ return w && w.d && num(w.v) !== null; }).sort(function(a,b){ return a.d < b.d ? -1 : 1; });
     var now = document.getElementById('wNow'), ch = document.getElementById('wChange'), l = document.getElementById('wList');
     if (!list.length){ now.textContent = ''; ch.textContent = 'Add your first weigh-in to start the chart.'; document.getElementById('wChart').innerHTML = ''; l.innerHTML = ''; return; }
-    var first = list[0], last = list[list.length-1], total = last.v - first.v;
+    var goal = num(load('goalWt','')), first = list[0], last = list[list.length-1], total = last.v - first.v;
     now.textContent = last.v.toFixed(1) + ' lb';
     if (list.length === 1){ ch.textContent = 'Starting weight. Next weigh-in in a week.'; }
     else {
       var days = Math.max(1, Math.round((parseDate(last.d) - parseDate(first.d))/864e5)), perWk = total / days * 7;
       ch.textContent = delta(total, 'lb') + ' since ' + fmt(parseDate(first.d)) + (days >= 13 ? ' · about ' + delta(perWk, 'lb') + ' a week' : '');
+      if (goal && last.v <= goal) ch.textContent += '. Goal reached: go back up to about 2,000 calories to hold it.';
+      else if (goal && days >= 13) ch.textContent += perWk < -1 ? '. That\'s too fast: eat about 150 more calories a day to protect your glutes.' : perWk > -0.2 ? '. To move toward ' + goal + ', trim about 100 calories a day.' : '. Good pace.';
     }
-    lineChart('wChart', [{ color: 'var(--accent)', pts: list }]);
+    if (goal && last.v > goal) ch.textContent += ' ' + (last.v - goal).toFixed(1) + ' lb to go to ' + goal + '.';
+    lineChart('wChart', [{ color: 'var(--accent)', pts: list }], false, goal);
     l.innerHTML = '<table class="mtable" style="margin-top:12px"><tr><th>Date</th><th>Weight</th><th>Change</th><th></th></tr>' + list.slice().reverse().slice(0, 12).map(function(w, i, arr){
       var prev = list[list.indexOf(w)-1];
       return '<tr><td>'+fmt(parseDate(w.d))+'</td><td>'+w.v.toFixed(1)+' lb</td><td>'+(prev ? delta(w.v - prev.v, 'lb') : 'start')+'</td>'+
@@ -850,6 +873,7 @@
       'Hips ' + delta(dh, 'in') + (dw !== null ? ', waist ' + delta(dw, 'in') : '') + ' since your first entry. ' +
       (dw === null ? 'Log your waist too, to tell muscle from fat.' :
        dh > 0.2 && dw < 0.5 ? '<b>Hips up while your waist holds steady: a good sign of glute growth.</b>' :
+       dw < -0.2 && dh > -0.5 ? '<b>Waist down while your hips hold: right on plan.</b>' :
        dh > 0.2 && dw >= 0.5 ? 'Both are going up, so trim about 150 calories a day.' :
        dw > 0.5 ? 'Waist is up more than hips: ease calories down slightly.' : 'Keep going; changes take a few weeks to show.');
     var ch = function(a){ return a.length > 1 ? a.map(function(q){ return { d: q.d, v: q.v - a[0].v }; }) : []; };
@@ -903,7 +927,7 @@
 
   // ---------- photos (IndexedDB, falls back to memory) ----------
   var photoMem = {}, photos = {}, dbp = null, angle = load('angle','front'), pending = null;
-  var ANGLES = ['front','side','back'], PWEEKS = [1,3,5,7,9,11,12];
+  var ANGLES = ['front','side','back'], PWEEKS = [1,3,5,7,9,11,13];
   function openDB(){
     if (dbp) return dbp;
     dbp = new Promise(function(res, rej){
@@ -941,7 +965,7 @@
   function renderPhotoTab(){
     var s = parseDate(startISO), cur = weekOf(today);
     document.getElementById('photoWeeks').innerHTML = PWEEKS.map(function(w){
-      var d = addDays(s, (w-1)*7 + (w===12?6:0));
+      var d = addDays(s, (w-1)*7 + (w===13?6:0));
       return '<div class="wk-head"><h3>Week '+w+(w===cur || (w===cur-1 && w%2) ? ' · now' : '')+'</h3><span class="small">'+fmt(d)+'</span></div>' +
         '<div class="slots">' + ANGLES.map(function(a){ return slotHTML('w'+w+'-'+a, a.charAt(0).toUpperCase()+a.slice(1), true); }).join('') + '</div>';
     }).join('');
@@ -990,7 +1014,7 @@
     if (t.dataset.photo){ var p = load('photos', {}); p[t.dataset.photo] = t.checked; save('photos', p); }
     if (t.id === 'startDate' && t.value){ startISO = t.value; save('start', startISO); browsePhase = (phaseFor(weekOf(today)) || PHASES[0]).id; renderAll(); }
   });
-  document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); renderProteinLog(); });
+  document.getElementById('goalWt').addEventListener('input', function(e){ save('goalWt', e.target.value); renderProtein(); renderProteinLog(); renderWeight(); });
   document.getElementById('shopAdd').addEventListener('click', function(){
     var n = document.getElementById('shopNew').value.trim(); if (!n) return;
     var st = shopState(); st.custom.push({ id: 'c' + Date.now(), name: n }); save('shop', st);
@@ -1081,6 +1105,7 @@
           shas['data.json'] = f.sha;
           var remote = JSON.parse(unb64(f.content)).data || {};
           Object.keys(remote).forEach(function(k){ saveLocal(k, remote[k]); });
+          if (!('goalV2' in remote)) saveLocal('goalV2', 0);
         } else { push(); }
         return api('photos');
       }).then(function(list){
@@ -1092,7 +1117,7 @@
         return Promise.all(jobs);
       }).then(function(){
         var before = load('start', START_DEFAULT); startISO = getStart(); if (before !== startISO) window.__sync.changed(); document.getElementById('startDate').value = startISO;
-        document.getElementById('goalWt').value = load('goalWt', ''); angle = load('angle', 'front');
+        setGoal(); document.getElementById('goalWt').value = load('goalWt', ''); angle = load('angle', 'front');
         renderAll(); renderProtein();
         status('Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       }).catch(function(e){
