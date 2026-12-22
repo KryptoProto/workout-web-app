@@ -194,7 +194,7 @@
       <table>
         <tr><th>Day</th><th>Workout</th></tr>
         <tr><td>Monday</td><td>Lower body A</td></tr>
-        <tr><td>Tue, Fri</td><td>Upper body</td></tr>
+        <tr><td>Tue, Fri</td><td>Chest, back + arms</td></tr>
         <tr><td>Wed, Sat</td><td>Cardio, 20–40 min</td></tr>
         <tr><td>Thursday</td><td>Lower body B</td></tr>
         <tr><td>Sunday</td><td>Rest</td></tr>
@@ -290,7 +290,7 @@
   <!-- PROGRESS -->
   <section id="tab-progress" class="hidden">
     <div class="card" id="gearCard">
-      <h2>Equipment (order in week 3)</h2>
+      <h2>Equipment</h2>
       <div id="gearList"></div>
     </div>
     <div class="card">
@@ -446,11 +446,12 @@
         E('Dumbbell Romanian deadlift','dumbbell romanian deadlift form','Lower glutes, hamstrings, back: strength and posture',3,'8–12','Push hips back, flat back'),
         E('Goblet squat','goblet squat form','Quads, glutes, core: everyday leg strength',3,'10–12','Sit deep, knees out'),
         E('Banded seated abduction','banded seated hip abduction','Side glutes: round shape and stable hips',3,'20–25','Lean forward slightly') ],
-    U:[ E('Push-up','push up proper form beginner','Chest, shoulders, triceps, core: upper-body strength',3,'6–12','Hands on the couch if floor is too hard'),
-        E('One-arm dumbbell row','one arm dumbbell row form','Back and biceps: better posture',3,'8–12 / arm','Hand on the couch, pull elbow to your hip'),
-        E('Dumbbell shoulder press','one arm dumbbell shoulder press form','Shoulders and triceps: balances your shape',3,'8–12 / arm','Go lighter than for rows, ribs down'),
-        E('Band pull-apart','band pull apart form','Upper back and rear shoulders: undoes slouching',3,'15–20','Light long band, squeeze shoulder blades'),
-        E('Dumbbell curl','dumbbell curl form','Biceps: arm strength and tone',2,'10–12 / arm','No swinging') ],
+    U:[ E('Push-up','push up proper form beginner','Chest, triceps, shoulders, core',3,'6–12','Hands on the couch if the floor is too hard'),
+        E('Dumbbell floor press','one arm dumbbell floor press form','Chest and triceps: chest size without a bench',3,'8–12 / arm','Lie on the floor, lower until your elbow touches'),
+        E('One-arm dumbbell row','one arm dumbbell row form','Back and biceps: balances your chest work',3,'8–12 / arm','Hand on the couch, pull elbow to your hip'),
+        E('Dumbbell shoulder press','one arm dumbbell shoulder press form','Shoulders and triceps',2,'8–12 / arm','Go lighter than for rows, ribs down'),
+        E('Dumbbell curl','dumbbell curl form','Biceps: front of the arm',3,'10–12 / arm','No swinging'),
+        E('Overhead triceps extension','dumbbell overhead triceps extension form','Triceps: back of the arm, most of its size',3,'10–15','Both hands on one dumbbell, elbows in') ],
     B:[ E('B-stance hip thrust','b stance hip thrust','Glute max: near single-leg load, more stable',3,'8–12 / leg','Most weight on the back leg'),
         E('Dumbbell reverse lunge','dumbbell reverse lunge glutes','Glutes, quads, balance',3,'10 / leg','Lean forward slightly'),
         E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15 / leg','Pause at full extension'),
@@ -461,11 +462,12 @@
         E('Single-leg dumbbell RDL','single leg dumbbell romanian deadlift','Lower glutes, hamstrings, balance',3,'8–10 / leg','Slow on the way down'),
         E('1½-rep goblet squat','one and a half rep goblet squat','Quads, glutes, core: longer time under tension',3,'8–10','Down, halfway up, down, all the way up = 1 rep'),
         E('Banded side walk','banded lateral side walk form','Side glutes: shape and hip stability',3,'15 steps each way','Stay low, toes forward') ],
-    U:[ E('Slow push-up','slow tempo push up','Chest, shoulders, triceps, core: harder without weights',4,'6–12','3 seconds down; floor if you can'),
-        E('Paused one-arm row','paused one arm dumbbell row','Back and biceps: thicker, stronger back',4,'8–10 / arm','Hold 1 second at the top'),
-        E('Dumbbell shoulder press','one arm dumbbell shoulder press form','Shoulders and triceps',3,'8–10 / arm','Add weight when 10 is easy'),
-        E('Band pull-apart','band pull apart form','Upper back and rear shoulders: posture',3,'20–25','Heavier band than before'),
-        E('Dumbbell curl','dumbbell curl form','Biceps',3,'8–12 / arm','Lower for 3 seconds') ],
+    U:[ E('Dumbbell bench press','dumbbell bench press form','Chest and triceps: the main chest builder',4,'8–12','On your bench; use the floor until it arrives'),
+        E('Incline dumbbell press','incline dumbbell press form','Upper chest and shoulders: fuller chest',3,'8–12','Bench at a low incline; slow push-ups if you have no bench'),
+        E('Paused one-arm row','paused one arm dumbbell row','Back and biceps: keeps shoulders healthy',4,'8–10 / arm','Hold 1 second at the top'),
+        E('Lateral raise','dumbbell lateral raise form','Side shoulders: wider look',3,'12–15','Light weights, lead with your elbows'),
+        E('Hammer curl','dumbbell hammer curl form','Biceps and forearms: thicker arms',3,'8–12','Palms face each other, lower for 3 seconds'),
+        E('Lying triceps extension','dumbbell lying triceps extension form','Triceps: back of the arm',3,'10–12','Light at first; elbows stay still') ],
     B:[ E('Single-leg hip thrust','single leg hip thrust dumbbell','Glute max: heaviest work for each side',4,'8–12 / leg','Dumbbell on working hip, full lockout'),
         E('Dumbbell split squat','dumbbell split squat glutes','Glutes, quads, inner thighs: deep stretch',3,'8–12 / leg','Weight at chest or by your side'),
         E('Banded kickback','resistance band glute kickback','Upper glutes: rounds the top',3,'15–20 / leg','Pause at full extension'),
@@ -478,7 +480,7 @@
   addPhase(7, 'Phase 5 · Stronger + fitter', 21, 26, HARDER, C('40 min', 'Try 6 faster 1-minute bursts in the middle'));
   var TOTAL = 26;
   function planFor(w){ return w === 14 ? {1:'A', 2:'B'} : w > 14 ? {1:'A', 2:'U', 3:'C', 4:'B', 5:'U', 6:'C'} : DAYPLAN; }
-  function dayName(k, w){ return w <= 14 ? 'Workout ' + k : {A:'Lower body A', B:'Lower body B', U:'Upper body', C:'Cardio'}[k]; }
+  function dayName(k, w){ return w <= 14 ? 'Workout ' + k : {A:'Lower body A', B:'Lower body B', U:'Chest, back + arms', C:'Cardio'}[k]; }
   var CORE = [
     E('Dead bug','dead bug exercise form','Deep abs: firmer, flatter, more stable midsection',3,'10 / side','Lower back pressed into the floor'),
     E('Reverse crunch','reverse crunch form','Lower abs: lower belly strength',3,'12–15','Curl hips up, no swinging'),
@@ -503,12 +505,12 @@
     13:'Last hard week before LVFC. Take your final photos and measurements at the end of it.',
     14:'LVFC week: two light sessions, then rest so you\'re not sore. Check your con dates.',
     15:'Reset week. Everything is light, so ease back in after LVFC and catch up on sleep.',
-    16:'Upper body and cardio join the plan. Start with easy weights and learn the new moves.',
+    16:'Chest, arms and cardio join the plan. Start with easy weights and learn the new moves.',
     17:'Add a rep or two wherever last week felt easy.',
-    18:'Add weight on your hip thrusts and rows.',
+    18:'Order your chest and arm equipment this week. Add weight on your hip thrusts and presses.',
     19:'Aim for 150 minutes of movement this week, counting walks.',
     20:'Push for your best numbers of this phase.',
-    21:'New, harder versions. Go a little lighter this week and get the form right.',
+    21:'New exercises with your new equipment. Go a little lighter this week and get the form right.',
     22:'Try the faster bursts in your cardio.',
     23:'Beat last week on at least two exercises.',
     24:'Keep adding weight or reps. Protect your sleep.',
@@ -519,7 +521,10 @@
     ['band','Fabric hip circle band (medium or heavy)','about $15–25'],
     ['db','Adjustable dumbbell (up to about 50 lb is best) or a 35 lb kettlebell','about $40–150'],
     ['loops','Long loop resistance bands (set of 3–5)','about $20–35'],
-    ['mat','Exercise mat or thick towel (optional)','about $15–25']
+    ['mat','Exercise mat or thick towel (optional)','about $15–25'],
+    ['bench','Adjustable weight bench (flat and incline)','about $80–160'],
+    ['db2','Second matching dumbbell, if you only have one','about $60–150'],
+    ['bar','Doorway pull-up bar (optional)','about $25–40']
   ];
   // Mon A, Tue B, Thu A, Fri B
   var DAYPLAN = {1:'A', 2:'B', 4:'A', 5:'B'};
@@ -574,6 +579,7 @@
     if (w < 1){ el.innerHTML = '<div class="card rest-day"><div class="big">⏳</div><h2>Your plan starts '+fmt(parseDate(startISO))+'</h2></div>'; return; }
     if (w > TOTAL){ el.innerHTML = '<div class="card rest-day"><div class="big">🏁</div><h2>Plan done</h2><p class="sub">Take your final photos and compare them with week 1.</p></div>'; return; }
     if (w === 3) html += '<div class="card alert"><h2>Order your equipment this week</h2><p class="sub" style="margin:0">It should arrive before week 4 starts. See the Progress tab.</p></div>';
+    if (w === 18) html += '<div class="card alert"><h2>Order your chest and arm equipment</h2><p class="sub" style="margin:0">You\'ll use it from week 21. See the Progress tab.</p></div>';
     html += '<div class="card"><span class="pill">'+esc(ph.name)+'</span><span class="pill good">Week '+w+'</span>'+
             '<h3 style="margin-top:12px">This week</h3><p class="sub" style="margin:0">'+esc(WEEK_TIPS[w])+'</p></div>';
     var plan = planFor(w), which = plan[dow], dkey = iso(today);
@@ -866,7 +872,7 @@
   function renderGear(){
     var got = load('gear', {});
     document.getElementById('gearList').innerHTML = GEAR.map(function(g){
-      return '<label class="check"><input type="checkbox" data-gear="'+g[0]+'"'+(got[g[0]]?' checked':'')+'><span><b>'+esc(g[1])+'</b><br><span class="small">'+esc(g[2])+'</span></span></label>';
+      return (g[0]==='band' ? '<h3>Glutes: order in week 3</h3>' : g[0]==='bench' ? '<h3>Chest and arms: order in week 18 (April)</h3>' : '') + '<label class="check"><input type="checkbox" data-gear="'+g[0]+'"'+(got[g[0]]?' checked':'')+'><span><b>'+esc(g[1])+'</b><br><span class="small">'+esc(g[2])+'</span></span></label>';
     }).join('');
   }
   // line chart: series = [{color, pts:[{d:'YYYY-MM-DD', v:number}]}]
