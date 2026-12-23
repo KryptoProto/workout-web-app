@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <script>
@@ -126,6 +127,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     clearInterval(timer);
     /* The page's own sign-out button calls this. */
     window.gateSignOut = () => location.replace(location.pathname + "?signout");
+    /* The page's reminders use this to prove the visitor is signed in. */
+    window.gateAuth = () => "Bearer " + token;
     document.open();
     document.write(html);
     document.close();
