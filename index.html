@@ -14,14 +14,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
+<script src="https://glowup.alyxyeen.com/gate.js?v=2"></script>
 <script>
 /* ===== Settings =====
-   server:  the sign-in server
-   session: the page that remembers the sign-in for every site
-   page:    which page this site asks the server for */
+   server: the sign-in server
+   page:   which page this site asks the server for */
 window.GATE = {
   server: "https://page-gate.page-gate.workers.dev",
-  session: "https://glowup.alyxyeen.com/session.html",
   page: "workout"
 };
 /* ===================== */
@@ -59,34 +58,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <noscript>Turn on JavaScript to sign in.</noscript>
 <script>
 (function () {
-  const S = window.GATE, home = new URL(S.session).origin;
+  const S = window.GATE;
   const $ = (id) => document.getElementById(id);
   const f = $("f"), go = $("go");
-  let timer = 0, count = 0;
-
-  /* The sign-in is kept by one page that every site shares. */
-  const frame = document.createElement("iframe");
-  const ready = new Promise((done) => {
-    frame.addEventListener("load", () => done(true));
-    setTimeout(done, 10000, false);
-  });
-  frame.hidden = true;
-  frame.src = S.session;
-  document.body.append(frame);
-
-  async function session(op, token) {
-    if (!(await ready) || !frame.contentWindow) return null;
-    const id = "s" + ++count;
-    return new Promise((done) => {
-      const end = (value) => { removeEventListener("message", hear); clearTimeout(late); done(value); };
-      const hear = (e) => {
-        if (e.origin === home && e.source === frame.contentWindow && e.data && e.data.type === "gate" && e.data.id === id) end(e.data.token || null);
-      };
-      const late = setTimeout(end, 10000, null);
-      addEventListener("message", hear);
-      frame.contentWindow.postMessage({ type: "gate", id, op, token }, home);
-    });
-  }
+  let timer = 0;
 
   function say(text) { $("msg").textContent = text; }
   function ask(text) { $("wait").hidden = true; $("card").hidden = false; if (text !== undefined) say(text); }
@@ -122,7 +97,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       reply = await fetch(S.server + "/page/" + S.page, { headers: { Authorization: "Bearer " + token } });
       html = await reply.text();
     } catch { stuck("Couldn't reach the server. Check your connection, then reload."); return; }
-    if (reply.status === 401) { await session("clear"); signedOut(); ask(""); return; }
+    if (reply.status === 401) { await Gate.signOut(); signedOut(); ask(""); return; }
     if (!reply.ok) { stuck("The page couldn't load right now. Reload in a minute."); return; }
     clearInterval(timer);
     /* The page's own sign-out button calls this. */
@@ -150,7 +125,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     } catch { go.disabled = false; say("Couldn't reach the server. Check your connection."); return; }
     f.password.value = "";
     go.disabled = false;
-    if (reply.ok && data.token) { await session("set", data.token); await open(data.token); }
+    if (reply.ok && data.token) { Gate.save(data.token); await open(data.token); }
     else if (data.error === "wrong") say("Wrong username or password. " + data.triesLeft + (data.triesLeft === 1 ? " try" : " tries") + " left.");
     else if (data.error === "locked" || data.error === "banned") hold(data.retryAfter, data.error === "banned");
     else say("Something went wrong. Try again.");
@@ -158,13 +133,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   (async () => {
     if (location.search === "?signout") {
-      await session("clear");
+      await Gate.signOut();
       signedOut();
       history.replaceState(null, "", location.pathname);
       ask();
       return;
     }
-    const token = await session("get");
+    const token = await Gate.token();
     if (token) await open(token); else { signedOut(); ask(); }
   })();
 })();
