@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Workout</title>
+<meta name="site-version" content="2026-12-24.1">
+<script>window.SITE_UPDATE = { files: [], page: "workout" };</script>
 <script>if(/(^|; )tabs=./.test(document.cookie)){const s=document.createElement("script");s.src="https://dashboard.alyxyeen.com/tabs.js";document.head.append(s)}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -104,6 +106,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     window.gateSignOut = () => location.replace(location.pathname + "?signout");
     /* The page's reminders use this to prove the visitor is signed in. */
     window.gateAuth = () => "Bearer " + token;
+    /* "Check for updates" compares this page's stamp too, and it is gone once the real page is written in. */
+    window.SHELL_VERSION = document.querySelector('meta[name="site-version"]').content;
     document.open();
     document.write(html);
     document.close();
